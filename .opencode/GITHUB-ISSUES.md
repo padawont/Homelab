@@ -91,10 +91,10 @@ sources:
 | Key | Type | Rule |
 |---|---|---|
 | `topic` | enum | one of the nine topics in § Topic anatomy |
-| `stage` | enum | `idea`, `knowledge`, `research`, `proposal`, `adr`, `implementation`, or `epic` when the issue spans several stages |
+| `stage` | enum | `idea`, `knowledge`, `research`, `proposal`, `adr`, `implementation`, `epic` when the issue spans several stages, or `tooling` for a chore that edits agent definitions, skills, tests or repo tooling rather than PKM content |
 | `epic` | int or `null` | must equal the native parent; `null` only when there is no native parent — an epic, or a standalone chore |
-| `labels` | list | topic label first, then `area: *`; every value from `./AGENTS.md` § Git Guidelines |
-| `outputs` | list | `./`-rooted paths under `01_Ideas/`–`05_Implementations/` or `Templates/`; `[]` only for an epic or a proposal; `<placeholder>` segments allowed |
+| `labels` | list | the first label is the topic's `Label` column in § Topic anatomy; any `area: *` values come from the `RunicEngines/knowledge-base` row of `./AGENTS.md` § Git Guidelines — the tracker's row, never this repo's |
+| `outputs` | list | `./`-rooted paths under `01_Ideas/`–`05_Implementations/` or `Templates/`; for a `stage: tooling` chore, also under `.opencode/`, `tests/`, or the files `AGENTS.md`, `devbox.json` and `pyproject.toml`; `[]` only for an epic or a proposal; `<placeholder>` segments allowed |
 | `sources` | list | absolute URLs or `./` repo paths; never prose; `[]` only for an epic with no cited basis |
 
 ADR outputs use the issue number: `./04_ADRs/<issue>-<slug>.md`
@@ -112,7 +112,7 @@ ADR outputs use the issue number: `./04_ADRs/<issue>-<slug>.md`
 | `proposal` | `Proposal:` | `proposal` | none — flagged, see § Out of scope |
 | `adr` | `ADR:` | `adr` | `./04_ADRs/<issue>-<slug>.md` |
 | `implementation` | `Implementation:` | `implementation` | `overview.md`, `rollback.md`, `configs/*` under `./05_Implementations/node-main/<service>/` |
-| `chore` | `Chore:` | `documentation` | exactly the files it reconciles |
+| `chore` | `Chore:` | `documentation` | exactly the files it reconciles; a tooling chore uses `stage: tooling` and names its real paths |
 
 ## Skeletons
 
@@ -382,13 +382,19 @@ sources:
 ## Parent
 ````
 
+A chore that edits `.opencode/`, `tests/` or the repo's tooling files uses
+`stage: tooling` — `{stage-of-the-files}` names a PKM stage, and tooling is
+not one.
+
 ## Read protocol
 
 Given an issue number:
 
 1. Read the issue with `gh issue view` (filing skill § Commands).
-2. Parse the `issue-spec` fence. Validate `epic` against `parent.number`, each
-   label against `./AGENTS.md`, and each `outputs` root against this repo.
+2. Parse the `issue-spec` fence. Validate `epic` against `parent.number`, the
+   first label against § Topic anatomy's `Label` column and the rest against the
+   `RunicEngines/knowledge-base` row of `./AGENTS.md` § Git Guidelines, and each
+   `outputs` root against this repo.
 3. **No fence** — reconstruct the four answers from the topic anatomy and the
    heading order, and report `spec: missing`. Never invent a path the body does
    not state; a missing output list is a finding, not a gap to fill silently.

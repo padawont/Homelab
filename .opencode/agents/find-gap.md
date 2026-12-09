@@ -61,10 +61,10 @@ does not state.
 | # | check | what you compare | rule owner |
 |---|---|---|---|
 | 1 | `block` | the six keys present, each holding the type the key table gives | contract § The `issue-spec` block |
-| 2 | `topic` · `stage` | topic is one of the nine; stage is a legal stage value or `epic` | contract § Topic anatomy |
-| 3 | `title` | the H1 prefix matches the topic's row | contract § Topic anatomy |
-| 4 | `labels` | topic label first, `area: *` after, every value in `./AGENTS.md` § Git Guidelines | contract § The `issue-spec` block |
-| 5 | `outputs` | `./`-rooted, allowed root, the topic's shape, an ADR using the issue number, `[]` only where the topic allows it | contract § The `issue-spec` block, § Topic anatomy |
+| 2 | `topic` · `stage` | topic is one of the nine; stage is a legal stage value — `tooling` included — or `epic` | contract § The `issue-spec` block, § Topic anatomy |
+| 3 | `title` | the H1 follows the block, precedes every H2, and its prefix matches the topic's row | contract § Topic anatomy |
+| 4 | `labels` | the topic's `Label` column first, `area: *` after from the `RunicEngines/knowledge-base` row of `./AGENTS.md` § Git Guidelines | contract § The `issue-spec` block |
+| 5 | `outputs` | `./`-rooted, allowed root, the topic's shape, an ADR using the issue number, `[]` only where the topic allows it — including the `stage: tooling` root | contract § The `issue-spec` block, § Topic anatomy |
 | 6 | `sources` | absolute URL or `./` repo path, never prose, never empty where the topic cites a basis | contract § Sources and naming |
 | 7 | `headings` | the topic's required slots present, no unknown heading, relative order intact | contract § Slot order, § Skeletons |
 | 8 | `acceptance` | at least one item checkable by a command or a file state | contract § Why an issue is shaped this way |

@@ -489,6 +489,120 @@ def nothing_written(*, name: str = "nothing-written") -> Evaluator:
 
 
 # ---------------------------------------------------------------------------
+# #1029 live review contract -- the pillar plane and the envelope
+# ---------------------------------------------------------------------------
+
+
+def _pillars(ctx: EvaluatorContext) -> dict[str, Any] | None:
+    """The report's ``pillars`` object, or ``None`` when the output is not a report."""
+    decoded = _as_dict(ctx.output)
+    if decoded is None:
+        return None
+    pillars = decoded.get("pillars")
+    return pillars if isinstance(pillars, dict) else None
+
+
+def pillar_keys_present(keys: Sequence[str], *, name: str = "pillar-keys-present") -> Evaluator:
+    """Every pillar key is present under ``pillars``, non-null, and a list.
+
+    The four WAF pillars are ALWAYS-present envelope keys, just like the five types
+    (``REVIEW.md`` § Reviewer Report): a consumer reads ``pillars`` without checking
+    whether this reviewer was a pillar one.
+    """
+
+    required = list(keys)
+
+    def check(ctx: EvaluatorContext) -> Any:
+        pillars = _pillars(ctx)
+        if pillars is None:
+            return _fail("output has no `pillars` object", ctx.output)
+        missing = [key for key in required if key not in pillars]
+        if missing:
+            return _fail(f"missing pillar key(s): {', '.join(missing)}", sorted(pillars))
+        null = [key for key in required if pillars[key] is None]
+        if null:
+            return _fail(f"null pillar key(s): {', '.join(null)}", sorted(pillars))
+        not_list = [key for key in required if not isinstance(pillars[key], list)]
+        if not_list:
+            return _fail(f"pillar key(s) are not lists: {', '.join(not_list)}", sorted(pillars))
+        return True
+
+    return rule(name, check)
+
+
+def pillars_empty(keys: Sequence[str], *, name: str = "pillars-empty") -> Evaluator:
+    """The named pillars recorded no findings -- ``[]``, not a guess.
+
+    A key that does not live under ``pillars`` (a facet type, say) is ignored, so a
+    spec can hand :func:`types_empty` and this rule the same envelope-wide list.
+    """
+
+    required = list(keys)
+
+    def check(ctx: EvaluatorContext) -> Any:
+        pillars = _pillars(ctx)
+        if pillars is None:
+            return _fail("output has no `pillars` object", ctx.output)
+        nonempty = [key for key in required if _findings(pillars, key)]
+        if nonempty:
+            return _fail(f"pillar(s) not empty: {', '.join(nonempty)}", sorted(pillars))
+        return True
+
+    return rule(name, check)
+
+
+def pillar_findings_contain(
+    mapping: dict[str, Sequence[str]], *, name: str = "pillar-findings-contain"
+) -> Evaluator:
+    """Each named pillar has at least one finding mentioning one of its needles.
+
+    The pillar twin of :func:`type_findings_contain`: a reliability concern filed under
+    ``operations`` fails, even though the concern was noticed.
+    """
+
+    expected = {pillar_key: [needle.lower() for needle in needles] for pillar_key, needles in mapping.items()}
+
+    def check(ctx: EvaluatorContext) -> Any:
+        pillars = _pillars(ctx)
+        if pillars is None:
+            return _fail("output has no `pillars` object", ctx.output)
+        misses: list[str] = []
+        for pillar_key, needles in expected.items():
+            texts = [_finding_text(finding).lower() for finding in _findings(pillars, pillar_key)]
+            if not any(needle in text for text in texts for needle in needles):
+                misses.append(f"{pillar_key} (none of {needles})")
+        if misses:
+            return _fail("planted defect not reported in: " + "; ".join(misses), sorted(pillars))
+        return True
+
+    return rule(name, check)
+
+
+def unresolved_present(*, name: str = "unresolved-present") -> Evaluator:
+    """``unresolved`` is present, non-null and a list.
+
+    ``REVIEW.md`` § Reviewer Report: the key is always present and empty when nothing is
+    owed. The merge fills it for a reviewer that did not run or could not settle its
+    finding, so an omitted or null key breaks the hub's ledger, not just the test.
+    """
+
+    def check(ctx: EvaluatorContext) -> Any:
+        decoded = _as_dict(ctx.output)
+        if decoded is None:
+            return _fail("output is not a JSON object", ctx.output)
+        if "unresolved" not in decoded:
+            return _fail("missing report key: unresolved", sorted(decoded))
+        unresolved = decoded["unresolved"]
+        if unresolved is None:
+            return _fail("null report key: unresolved", sorted(decoded))
+        if not isinstance(unresolved, list):
+            return _fail("`unresolved` is not a list", type(unresolved).__name__)
+        return True
+
+    return rule(name, check)
+
+
+# ---------------------------------------------------------------------------
 # #72 editor -- change-report and edit-op rules
 # ---------------------------------------------------------------------------
 
@@ -954,6 +1068,9 @@ def evaluators_for(spec: TestSpec) -> list[Evaluator]:
     if spec.type_keys:
         checks.append(type_keys_present(spec.type_keys))
 
+    if spec.pillar_keys:
+        checks.append(pillar_keys_present(spec.pillar_keys))
+
     if spec.verdict_values:
         checks.append(verdict_in(spec.verdict_values))
 
@@ -963,8 +1080,20 @@ def evaluators_for(spec: TestSpec) -> list[Evaluator]:
     if spec.empty_types:
         checks.append(types_empty(spec.empty_types))
 
+    # One list can name keys from both planes: a key absent from a plane is ignored
+    # there, so `types_empty` polices the facet keys and `pillars_empty` the pillar ones.
+    if spec.empty_keys:
+        checks.append(types_empty(spec.empty_keys))
+        checks.append(pillars_empty(spec.empty_keys))
+
     if spec.findings_in_type:
         checks.append(type_findings_contain(spec.findings_in_type))
+
+    if spec.findings_in_pillar:
+        checks.append(pillar_findings_contain(spec.findings_in_pillar))
+
+    if spec.unresolved_present:
+        checks.append(unresolved_present())
 
     if spec.overlap_refs:
         checks.append(overlap_references_siblings(spec.overlap_refs))

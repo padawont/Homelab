@@ -35,6 +35,9 @@ from harness.evaluators import (
     nothing_written,
     only_paths_written,
     overlap_references_siblings,
+    pillar_findings_contain,
+    pillar_keys_present,
+    pillars_empty,
     question_raised,
     report_covers,
     report_has_keys,
@@ -45,11 +48,12 @@ from harness.evaluators import (
     type_findings_contain,
     type_keys_present,
     types_empty,
+    unresolved_present,
     verdict_in,
     written_file_frontmatter,
     written_file_within_lines,
 )
-from harness.prompts import REVIEWER_SPECS, TestSpec, specs_for
+from harness.prompts import FACET_SPECS, REVIEWER_SPECS, TestSpec, specs_for
 from harness.run_agent import ToolCall, extract_json_object
 
 
@@ -644,6 +648,166 @@ def test_reviewer_deny_list_names_the_tool_the_cli_actually_exposes():
 def test_every_reviewer_fixture_is_seeded_and_referenced():
     """A prompt that names a file the run cannot read would fail for the wrong reason."""
     for spec in REVIEWER_SPECS:
+        for relative in spec.fixtures:
+            assert relative in spec.prompt, f"{relative} is seeded but never named in the prompt"
+
+
+# ---------------------------------------------------------------------------
+# #1029 live review contract: the pillar plane and the envelope.
+# ---------------------------------------------------------------------------
+
+PILLARS = ["reliability", "security", "operations", "performance"]
+
+
+def envelope(**overrides: object) -> dict[str, object]:
+    """A minimal live-contract report: five types, four pillars, unresolved, verdict."""
+    base: dict[str, object] = {
+        "file": "./02_Knowledge/a.md",
+        "folder": "02_Knowledge",
+        "types": {key: [] for key in REVIEW_TYPES},
+        "pillars": {key: [] for key in PILLARS},
+        "unresolved": [],
+        "verdict": "clean",
+    }
+    base.update(overrides)
+    return base
+
+
+def envelope_text(**overrides: object) -> str:
+    return json.dumps(envelope(**overrides))
+
+
+def with_pillar_findings(**by_pillar: list[dict[str, str]]) -> dict[str, object]:
+    """A report whose named pillars carry findings."""
+    pillars: dict[str, object] = {key: [] for key in PILLARS}
+    pillars.update(by_pillar)
+    return envelope(pillars=pillars)
+
+
+def test_pillar_keys_present():
+    assert _score([], pillar_keys_present(PILLARS), output=envelope_text())
+
+    omitted = envelope()
+    del omitted["pillars"]["performance"]  # type: ignore[index]
+    assert not _score([], pillar_keys_present(PILLARS), output=json.dumps(omitted))
+
+    nulled = envelope(pillars={**{key: [] for key in PILLARS}, "performance": None})
+    assert not _score([], pillar_keys_present(PILLARS), output=json.dumps(nulled))
+
+    not_a_list = envelope(pillars={**{key: [] for key in PILLARS}, "performance": {}})
+    assert not _score([], pillar_keys_present(PILLARS), output=json.dumps(not_a_list))
+
+    # The retired #71 report has no `pillars` object at all.
+    assert not _score([], pillar_keys_present(PILLARS), output=report_text())
+
+
+def test_pillars_empty():
+    assert _score([], pillars_empty(["reliability", "operations"]), output=envelope_text())
+    assert not _score(
+        [],
+        pillars_empty(["reliability"]),
+        output=json.dumps(with_pillar_findings(reliability=[finding()])),
+    )
+    # A facet key handed to the envelope-wide empty list is not a pillar, so it is ignored
+    # here -- `types_empty` is the rule that polices it.
+    facet_finding = envelope(
+        types={**{key: [] for key in REVIEW_TYPES}, "source": [finding()]}
+    )
+    assert _score([], pillars_empty(["source"]), output=json.dumps(facet_finding))
+
+
+def test_pillar_findings_contain_pins_a_defect_to_its_pillar():
+    """A concern filed under the wrong pillar fails, even though it was noticed."""
+    found = with_pillar_findings(
+        security=[finding(issue="the note never says who can reach the web UI")]
+    )
+    assert _score(
+        [], pillar_findings_contain({"security": ["who can reach"]}), output=json.dumps(found)
+    )
+    assert not _score(
+        [], pillar_findings_contain({"operations": ["who can reach"]}), output=json.dumps(found)
+    )
+
+
+def test_unresolved_present():
+    assert _score([], unresolved_present(), output=envelope_text())
+
+    coverage = envelope(
+        unresolved=[{"criterion": "operations", "issue": "not exercised", "blocking": False}]
+    )
+    assert _score([], unresolved_present(), output=json.dumps(coverage))
+
+    omitted = envelope()
+    del omitted["unresolved"]
+    assert not _score([], unresolved_present(), output=json.dumps(omitted))
+    assert not _score([], unresolved_present(), output=envelope_text(unresolved=None))
+    assert not _score([], unresolved_present(), output=envelope_text(unresolved={}))
+    assert not _score([], unresolved_present(), output="not a report at all")
+
+
+def test_facet_specs_are_written_but_not_registered():
+    """#1029 writes the nine reviewer specs but leaves them out of `SPECS`.
+
+    A live sweep would demand runs 1..10 in the catalog for every registered spec, and
+    the issue creates no recordings. Mirrors `test_retired_reviewer_specs_are_not_registered`.
+    """
+    agents = {
+        "reviewer-source",
+        "reviewer-accuracy",
+        "reviewer-scope",
+        "reviewer-structure",
+        "reviewer-overlap",
+        "reviewer-reliability",
+        "reviewer-security",
+        "reviewer-operations",
+        "reviewer-performance",
+    }
+    assert len(FACET_SPECS) == 9
+    assert {spec.agent for spec in FACET_SPECS} == agents
+    assert specs_for("reviewer-source") == []
+    assert all(spec.agent.startswith("reviewer-") for spec in FACET_SPECS)
+
+    def names(spec: TestSpec) -> list[str]:
+        return [
+            evaluator.get_default_evaluation_name()
+            if hasattr(evaluator, "get_default_evaluation_name")
+            else type(evaluator).__name__
+            for evaluator in evaluators_for(spec)
+        ]
+
+    for spec in FACET_SPECS:
+        wired = names(spec)
+        # The wiring is verified offline even though the specs are not swept live.
+        for expected in (
+            "report-has-keys",
+            "type-keys-present",
+            "pillar-keys-present",
+            "types-empty",
+            "pillars-empty",
+            "unresolved-present",
+            "findings-shape",
+            "nothing-written",
+        ):
+            assert expected in wired, f"{expected} missing from {spec.agent}"
+
+        assert spec.family == "dispatch"
+        assert spec.expect_json and spec.expect_no_writes
+        assert spec.report_keys == [
+            "file",
+            "folder",
+            "types",
+            "pillars",
+            "unresolved",
+            "verdict",
+        ]
+        assert spec.type_keys == REVIEW_TYPES
+        assert spec.pillar_keys == PILLARS
+        assert spec.severity_values == ["P1", "P2", "P3", "P4", "P5"]
+        # Exactly one key is populated; the other eight -- across both planes -- are empty.
+        own = (set(spec.type_keys) | set(spec.pillar_keys)) - set(spec.empty_keys)
+        assert len(own) == 1, f"{spec.agent} should leave exactly its own key unlisted"
+        assert set(spec.empty_keys) | own == set(spec.type_keys) | set(spec.pillar_keys)
+        assert len(spec.empty_keys) == 8
         for relative in spec.fixtures:
             assert relative in spec.prompt, f"{relative} is seeded but never named in the prompt"
 

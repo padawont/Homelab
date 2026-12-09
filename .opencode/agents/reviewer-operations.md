@@ -84,9 +84,18 @@ including the equal-rank `needs-human` remedy.
 
 ## Target Scope
 
-The pillar plane applies only to `03_Research`, `04_ADRs` and `05_Implementations`
-(`./.opencode/REVIEW.md` § Panel composition). On any other target, return your own
-key empty plus the one non-blocking coverage item that section defines.
+Three cases decide what you return, and only the first judges the note.
+
+- **`03_Research`, `04_ADRs`, `05_Implementations`** — the pillar plane applies and
+  you judge the note against it (`./.opencode/REVIEW.md` § Panel composition).
+- **`01_Ideas`, `02_Knowledge`** — the plane does not apply: return
+  `pillars.operations` empty plus the one non-blocking coverage item
+  `./.opencode/REVIEW.md` § Panel composition defines. That is coverage, not a defect.
+- **A target outside every section folder** — `./.opencode/`, `./tests/`, the repo
+  root — the plane does not apply and no section states a pillar posture for that
+  path, so there is nothing to cover: return `pillars.operations` empty, report
+  `folder: "N/A"` per `./.opencode/REVIEW.md` § Reviewer Report, and file no coverage
+  item.
 
 ## Output Contract
 

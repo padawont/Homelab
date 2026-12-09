@@ -80,12 +80,13 @@ issue). It is not a standalone Knowledge-base audit.
 
 Two parts, both required:
 
-1. **The facet report** — the five-key JSON object defined in
-   `./.opencode/REVIEW.md` § Facet Report, with only the `source` key populated
-   (the other four come back empty). It carries the failures: dead, wrong or
-   unreadable citations.
+1. **The reviewer report** — the envelope defined in
+   `./.opencode/REVIEW.md` § Reviewer Report, with only `types.source` populated
+   (the other eight keys come back empty). As an audit, this report may carry
+   every failing citation, not the single issue a review pass allows. It carries
+   the failures: dead, wrong or unreadable citations.
 2. **The verified list** — this skill's own per-file record. A citation that
-   passes produces no facet finding at all, so without this list the pinned
+   passes produces no reviewer finding at all, so without this list the pinned
    reference would vanish from the hand-off:
 
    ```yaml
@@ -101,11 +102,11 @@ Two parts, both required:
    mark every claim `unverified`.
 
 Report both to RuneSmith, then STOP. The verified list is the hand-off contract
-for `implement`; the facet report is the audit trail. Do NOT load implement —
+for `implement`; the reviewer report is the audit trail. Do NOT load implement —
 RuneSmith drives the next step.
 
 > [!NOTE]
-> Writers cite only URLs that carry no S1–S2 `source` finding, drawn from this
+> Writers cite only URLs that carry no P1–P2 `source` finding, drawn from this
 > verified list.
 
 ## Role contract (no new agent file — bind existing subagent)
@@ -121,15 +122,15 @@ RuneSmith drives the next step.
 - Permissions: read/glob/grep/webfetch as `reviewer-source.md` defines;
   read-only (`edit: deny`) — never edits.
 - Never fabricates a result: a 404 or a host that does not resolve is a `source`
-  S1 finding; a 403, 5xx or timeout is `fix_hint: "needs-human"` and
+  P1 finding; a 403, 5xx or timeout is `fix_hint: "needs-human"` and
   `verdict: needs_recheck`. Neither is ever `live`.
-- Launched as `reviewer-source` (all five keys still emitted, only `source`
-  populated): its JSON `source` findings (`severity`, `issue`, `evidence`,
-  `fix_hint`) are this skill's verification result; the other four type keys
-  come back empty.
-- Output: the five-key report from `./.opencode/REVIEW.md` plus the verified
-  list of § Report — the facet shape is REVIEW.md's, the verified list is this
-  skill's.
+- Launched as `reviewer-source` (all nine keys still emitted, only
+  `types.source` populated): its JSON `source` findings (`severity`, `issue`,
+  `evidence`, `fix_hint`) are this skill's verification result; every other key
+  comes back empty.
+- Output: the envelope from `./.opencode/REVIEW.md` § Reviewer Report plus the
+  verified list of § Report — the report shape is REVIEW.md's, the verified list
+  is this skill's.
 
 ## Edge cases
 
@@ -151,7 +152,7 @@ RuneSmith drives the next step.
 - KB scope = target file + its own folder; never search the wider repo.
 - At most ONE external link/website per planned file — that is the budget for
   *verifying*, not a cap on what the finished note may cite: further citations
-  are the facets' business in `loop-validation`.
+  are the review panel's business in `loop-validation`.
 - Never open a second website to replace a dead/wrong source.
 - READ-ONLY: never edit or write any content file.
 - Do NOT load or chain foundation, implement, or loop-validation — RuneSmith drives.

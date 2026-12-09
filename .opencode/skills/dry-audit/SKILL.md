@@ -56,12 +56,15 @@ Digest shape: `{file, segments:[{kind, hash, normalised_text, line}], facts[]}`.
   (batch into waves of ≤20 for large scopes). Its frontmatter declares `edit: deny`
   and `webfetch: deny`; the CLI path is not guaranteed to enforce frontmatter (see
   `tests/README.md` finding 3), so the prose guardrail still matters.
+- This is an **audit, not a review pass**: the overlap reviewer may return every
+  repetition it holds (`./.opencode/REVIEW.md` § One Issue Per Reviewer), not the
+  single issue a review pass allows.
 - Each agent receives its file's digest plus the list of all other files it
   must cross-reference. The hub must pass that wider scope explicitly, so the
-  facet's overlap check is authorised rather than overreaching.
+  reviewer's overlap check is authorised rather than overreaching.
 - Task prompt scope: cross-reference only; section/homelab-fit review is OUT OF
-  SCOPE. The facet returns the standard envelope, not a second record shape.
-- **Mapping:** the facet returns one JSON object — read its `types.overlap` key.
+  SCOPE. The reviewer returns the standard envelope, not a second record shape.
+- **Mapping:** the reviewer returns one JSON object — read its `types.overlap` key.
   Each finding's `evidence` carries the normalised shared value and `fix_hint` the
   recommendation, from the closed set in `./.opencode/REVIEW.md` § Fix Hints
   (`link-instead | extract | merge | keep | needs-human`). Copy it verbatim into
@@ -83,7 +86,7 @@ Digest shape: `{file, segments:[{kind, hash, normalised_text, line}], facts[]}`.
   `sources`/`references` URLs reused in ≤3 notes; a lone identifier in a table
   with no surrounding prose; restatement ≤1 sentence that is clearly derivative.
 - Severity follows `./.opencode/REVIEW.md`; a duplicated factual unit is an
-  `overlap` finding, normally S4, and S5 only when the duplication is purely
+  `overlap` finding, normally P4, and P5 only when the duplication is purely
   cosmetic.
 
 ### 4 · Report (standard record, read-only)
@@ -94,7 +97,7 @@ Emit every cluster in this format — the same record everywhere:
 repetition:
   id: REP-001
   type: fact | diagram | config | prose | table | procedure | frontmatter
-  severity: S4 | S5
+  severity: P4 | P5
   canonical: "path/to/canonical.md:42"
   repeated_in:
     - "./path/to/duplicate.md:87"
@@ -114,9 +117,10 @@ Then the table view:
   canonical path as the source; a `merge` brief names both paths. Never edit
   directly.
 - Ambiguous canonical or intentional repetition → `needs-human`.
-- A repo-wide audit can exceed `editor`'s 25-entry pass
-  (`./.opencode/agents/editor.md` § Output Contract): batch the confirmed fixes
-  into passes of at most 25 and never drop the excess.
+- An audit can produce more issues than one editor launch fixes: the hub launches
+  **one editor per confirmed issue**, serial on the same file
+  (`./.opencode/REVIEW.md` § Review Passes). Never batch issues into one editor and
+  never drop the excess.
 
 ## Guardrails
 

@@ -1,6 +1,6 @@
 ---
 title: "Alternatives index — FileBrowser Quantum comparison"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-10
 tags: [filebrowser-quantum, file-management, research, comparison]

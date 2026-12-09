@@ -19,9 +19,13 @@ Orchestrate pull request reviews with a repeatable methodology. Applies a 7-step
 
 ## When to Invoke
 
+- `rs-reviewer` loads this for the pillar-to-checklist map before a pass.
 - A pull request needs a structured review report.
-- A downstream review skill (rs-review-severity, rs-review-security, rs-review-code, rs-review-architecture) chains back for methodology coordination.
 - The user requests a specific review type (full, quick, security).
+
+This skill maps checklist steps onto the four WAF pillars; it never launches
+another reviewer. Fan-out belongs to RuneSmith (`./.opencode/WORKFLOW.md`
+§ Coordination Rule).
 
 Do NOT invoke when:
 
@@ -61,9 +65,20 @@ Produce a YAML report containing:
 - `findings`: list of individual findings with severity, file, line, description, recommendation
 - `summary`: total findings, S1 count, S2 count, verdict (approve | changes-requested | blocked)
 
-### 5. Chain downstream skills
+### 5. Map to the four pillars
 
-If the review type is full or security, chain rs-review-security for deep security analysis. If full, also chain rs-review-code and rs-review-architecture.
+The seven steps are distributed across the four WAF pillars; each `rs-reviewer`
+launch judges one pillar and returns one issue:
+
+| pillar | steps and rulebooks |
+|---|---|
+| `reliability` | steps 1 (correctness) and 3 (test coverage) |
+| `security` | steps 5 (secrets) and 7 (security) |
+| `operations` | steps 2 (conventions), 4 (documentation) and 6 (scope creep) |
+| `performance` | no step in this checklist — judged from `rs-review-code` § 9-Category Checklist (category 9) and `rs-review-architecture` |
+
+`cost` is omitted (`./.opencode/REVIEW.md` § The Review Plane). This skill never
+chains a downstream reviewer — RuneSmith launches the panel.
 
 ## Output Format
 
@@ -102,18 +117,18 @@ summary:
 | edit  | No       | —                     | Read-only review skill          |
 | write | No       | —                     | Read-only review skill          |
 
-## Chained Skills
+## Pillar Rulebooks
 
-| Skill                  | When to Chain                  |
-| ---------------------- | ------------------------------ |
-| rs-review-severity     | Every finding — classify S1–S5 |
-| rs-review-security     | Full or security review type   |
-| rs-review-code         | Full review type               |
-| rs-review-architecture | Full review type               |
+| Skill | Read by | Purpose |
+| --- | --- | --- |
+| rs-review-severity | every pillar launch | classify the one issue S1–S5 |
+| rs-review-security | `security` launch | security domain detail |
+| rs-review-code | `operations` / `performance` launch | code quality detail |
+| rs-review-architecture | every launch | WAF pillar definitions (cost omitted) |
 
 ## See Also
 
 - rs-review-severity — S1–S5 classification matrix
-- rs-review-security — Deep security domain analysis
+- rs-review-security — security domain detail
 - rs-review-code — Google Engineering Practices code review
-- rs-review-architecture — Azure WAF architecture review
+- rs-review-architecture — Azure WAF pillar review (four pillars, cost omitted)

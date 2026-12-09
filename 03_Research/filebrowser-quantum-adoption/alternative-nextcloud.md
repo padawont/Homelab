@@ -1,6 +1,6 @@
 ---
 title: "Alternative: Nextcloud"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-10
 tags: [nextcloud, collaboration, file-management, self-hosted, research]

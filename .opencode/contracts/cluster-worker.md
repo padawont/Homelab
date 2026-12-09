@@ -1,8 +1,10 @@
 # cluster-worker — command whitelist contract
 
 Owned here so `./.opencode/agents/cluster-worker.md` stays inside the 250-line agent
-cap. The agent's `permissions` block is the enforcement; this file is the contract it
-enforces and the rule the executor plans against.
+cap. The agent's `permissions` block is where the limit is declared; this file is the
+contract it states and the rule the executor plans against. Whether the block is
+applied depends on the launch path — that caveat is owned by
+`./.opencode/WORKFLOW.md` § Coordination Rule.
 
 ## Ten verbs
 

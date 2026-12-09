@@ -59,10 +59,11 @@ issue so `research` can consume the plan passed in chat.
      implementation: stop after foundation).
    - batch note: the planned file set is written as a Flow D batch —
      `worker` fan-out (one per file) — executed by `implement`. The same files
-     are then reviewed and fixed as a second Flow D pass — five reviewer facets
-     + hub merge → `editor` — executed by `loop-validation` (or by `dry-audit`
-     first, for duplication). `implement` does not review; foundation itself
-     stays read-only and never fans out.
+     are then reviewed and fixed as a second Flow D pass — the reviewer panel
+     (five integrity facets, plus four WAF pillars on `03`/`04`/`05`) → hub
+     merge → one `editor` per issue — executed by `loop-validation` (or by
+     `dry-audit` first, for duplication). `implement` does not review;
+     foundation itself stays read-only and never fans out.
    - one row in the top-of-file execution table (Sx | topic | skills chain).
    - downstream stages as `follow-up` lines only.
 7. Emit the FULL plan to RuneSmith in the main chat and STOP. Report as

@@ -1,6 +1,6 @@
 ---
 title: "Alternative: classic Filebrowser"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-10
 tags: [filebrowser, file-management, self-hosted, research]

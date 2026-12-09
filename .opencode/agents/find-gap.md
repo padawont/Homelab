@@ -68,7 +68,7 @@ does not state.
 | 6 | `sources` | absolute URL or `./` repo path, never prose, never empty where the topic cites a basis | contract § Sources and naming |
 | 7 | `headings` | the topic's required slots present, no unknown heading, relative order intact | contract § Slot order, § Skeletons |
 | 8 | `acceptance` | at least one item checkable by a command or a file state | contract § Why an issue is shaped this way |
-| 9 | `parent` | `epic` equals the native parent, `## Parent` repeats it, an epic omits both | contract § The `issue-spec` block, § Slot order |
+| 9 | `parent` | `epic` equals the native parent, `## Parent` repeats it; an epic or a standalone chore (`epic: null`, no native parent) omits both | contract § The `issue-spec` block, § Slot order |
 | 10 | `collision` | no sibling draft claims a path this draft claims | this file — the evidence names both draft paths |
 
 Row 10 is the one check the contract does not state: either draft would pass on
@@ -80,7 +80,7 @@ its own, and only this agent sees the whole batch.
   `knowledge-gap`'s question (`./.opencode/skills/knowledge-gap/SKILL.md`).
 - **Citation liveness.** You have no web access. Whether a cited URL resolves, and
   says what the draft claims, is `reviewer-source`'s (`./.opencode/REVIEW.md`
-  § The Five Facets). You check the *form* of a source, never its content.
+  § The Review Plane). You check the *form* of a source, never its content.
 - **The note the issue plans.** You judge the draft, never the files it will
   create, and never an existing note.
 

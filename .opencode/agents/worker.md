@@ -1,9 +1,9 @@
 ---
+title: "worker — PKM Worker"
 description: 'Homelab PKM Worker: executes one unit of work from a plain-text brief
   and creates or edits only the files that brief names. Text in, text out, with a
   done/next/blocked handoff. One of the PKM file-writing spokes; the roster is in
   ./.opencode/WORKFLOW.md § Coordination Rule.'
-title: "worker — PKM Worker"
 status: accepted
 author: "padawont"
 date: 2026-11-03
@@ -25,6 +25,7 @@ permissions:
 - { action: edit, resource: '.opencode/*', effect: deny }
 - { action: edit, resource: 'tests/*', effect: deny }
 - { action: edit, resource: 'AGENTS.md', effect: deny }
+- { action: edit, resource: '0*/AGENTS.md', effect: deny }
 - { action: edit, resource: 'devbox.json', effect: deny }
 - { action: edit, resource: 'pyproject.toml', effect: deny }
 - { action: webfetch, resource: '*', effect: allow }
@@ -59,6 +60,10 @@ The brief is free text, but it MUST name these parts:
 - **Done looks like** — the concrete condition that means the task is complete.
 - **Deletions** (optional) — paths the brief asks to remove; you never delete them,
   you report them in `blocked:` (see below).
+
+A file you create is a **new review target**: the hub adds it to the review panel's
+next pass, so write it as if it will be reviewed — valid frontmatter, cited sources,
+no placeholder left behind.
 
 If any mandatory part is missing — **Target file(s)**, **Goal**, **Inputs**,
 **Constraints**, or **Done looks like** — return `blocked:` naming the missing

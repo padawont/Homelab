@@ -49,7 +49,7 @@ naming conventions — is owned by `./.opencode/GITHUB-ISSUES.md`.
   The draft and the comment file both come from there.
 - No filing before the gate. Step 3 of § Workflow is not optional; which gaps
   block and how they are settled is owned by `find-gap-issue`, not restated here.
-- The comment carries the accepted gaps and their evidence only — never a run
-  summary and never a second copy of the body.
+- What the comment carries is owned by `./.opencode/GITHUB-ISSUES.md` § Write
+  protocol step 5; this skill supplies only the command.
 - An issue whose content belongs to another repo is out of scope — see the
   contract § Out of scope rather than filing it here.

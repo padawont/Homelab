@@ -465,7 +465,7 @@ def report_text(**overrides: object) -> str:
 
 
 def test_extract_json_object_reads_a_fenced_report():
-    """REVIEW.md § Facet Report shows the schema in a ```json fence, and models copy that."""
+    """REVIEW.md § Reviewer Report shows the schema in a ```json fence, and models copy that."""
     text = "Here is the report:\n\n```json\n" + json.dumps({"verdict": "clean"}) + "\n```\n"
     assert extract_json_object(text) == {"verdict": "clean"}
 

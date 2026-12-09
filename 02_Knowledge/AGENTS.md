@@ -146,5 +146,5 @@ spec:
 ## Agent Behaviour
 
 Role permissions, handoff contracts, and escalation are shared across sections — see the
-roster in `./.opencode/WORKFLOW.md`; the review facets are owned by `./.opencode/REVIEW.md`
-§ The Five Facets, and the report shape by § Facet Report.
+roster in `./.opencode/WORKFLOW.md`; the reviewer roster is owned by `./.opencode/REVIEW.md`
+§ The Review Plane, and the report shape by § Reviewer Report.

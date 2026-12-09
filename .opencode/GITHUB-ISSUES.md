@@ -119,6 +119,8 @@ ADR outputs use the issue number: `./04_ADRs/<issue>-<slug>.md`
 Copy the topic's skeleton, replace `{placeholder}` values, delete unused
 optional extras. Keep the block first and the heading order intact.
 
+No file in `./Templates/` produces an issue body — these skeletons are the only source.
+
 ### epic
 
 ````markdown
@@ -398,9 +400,9 @@ Given an issue number:
 1. Draft the body from the topic skeleton, with real `outputs` and `sources`.
 2. Self-check: block keys present, title prefix matches the topic, labels valid,
    every `./` path inside an allowed root, every acceptance item checkable.
-3. Gap gate: the hub launches one `find-gap` per drafted body before anything is
-   filed, and applies the proposals it returns
-   (`./.opencode/skills/find-gap-issue/SKILL.md` § Workflow).
+3. Gap gate: run `find-gap-issue` on the draft before anything is filed — the
+   gate's order and rules are owned by
+   `./.opencode/skills/find-gap-issue/SKILL.md` § Workflow.
 4. File it with the create command in `./.opencode/skills/create-github-issues/SKILL.md`
    § Commands, using the body path its § Guardrails requires, then verify with the
    same read command: re-parse the fence and confirm the parent.

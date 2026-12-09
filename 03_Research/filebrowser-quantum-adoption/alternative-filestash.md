@@ -1,6 +1,6 @@
 ---
 title: "Alternative: Filestash"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-10
 tags: [filestash, file-management, self-hosted, research]

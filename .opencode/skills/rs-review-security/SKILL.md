@@ -19,9 +19,9 @@ Conduct a thorough security review of pull request code changes across 6 securit
 
 ## When to Invoke
 
-- rs-review-methodology chains this skill for full or security review types.
+- `rs-reviewer` loads this rulebook for a `security` pillar launch.
 - A PR involves authentication, authorization, or data handling.
-- The user explicitly requests a security review.
+- The user explicitly requests a security detail check.
 
 Do NOT invoke when:
 
@@ -129,6 +129,6 @@ security_review:
 
 ## See Also
 
-- rs-review-methodology — parent orchestrator
+- rs-review-methodology — pillar-to-checklist map
 - rs-review-severity — severity classification
 - OWASP Top 10 (2021) — https://owasp.org/Top10/

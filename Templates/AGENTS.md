@@ -57,7 +57,12 @@ lists. The section → AGENTS.md mapping is owned by `./AGENTS.md` § Repository
 
 ### Issue bodies
 
-No template here feeds an issue body. See `./.opencode/GITHUB-ISSUES.md`.
+There is no issue template in this folder, and none should be added — the body's shape
+comes from the nine skeletons in `./.opencode/GITHUB-ISSUES.md` § Skeletons.
+
+When the drafted body is done, the gate before filing is
+`./.opencode/skills/find-gap-issue/SKILL.md` § Workflow; filing itself is
+`./.opencode/skills/create-github-issues/SKILL.md` § Commands.
 
 ## Conventions
 

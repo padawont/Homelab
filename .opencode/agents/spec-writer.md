@@ -1,9 +1,9 @@
 ---
+title: "spec-writer — Spec Writer"
 description: 'Homelab spec-writer: writes descriptive infrastructure specs and their
   mermaid diagrams — cluster, service stack, deployment topology — append-only after
   first fill, never rewriting existing body content. Describes what exists, never what
   is required.'
-title: "spec-writer — Spec Writer"
 status: accepted
 author: "padawont"
 date: 2026-11-03
@@ -109,14 +109,16 @@ The diagram mandate comes from `./Templates/specs/`, not from
 and sets the diagram kind per type, and the section file names diagrams only for
 the first-fill exemption.
 
-A **confirmed finding** on an existing `spec-*.md` reaches you directly: `runesmith`
+A **confirmed issue** on an existing `spec-*.md` reaches you directly: `runesmith`
 re-issues it as a **replacement-block request**, and `./.opencode/REVIEW.md` § Routing
 names you as the consumer of a spec report. It never goes to `editor`, which refuses spec
-paths outright (`./.opencode/agents/editor.md` § Role). Answer it the only way
-append-only allows: append a replacement block at the end of the file, naming the finding
-the request carries, and leave every existing line untouched. If the finding needs
-something append-only cannot express — the `status:` line, or frontmatter other than a new
-block — report it in `blocked:` for `runesmith`; do not edit it.
+paths outright (`./.opencode/agents/editor.md` § Role). One request carries one issue —
+a facet or a WAF pillar finding — and you answer it the only way append-only allows:
+append one replacement block at the end of the file, naming the issue the request
+carries, and leave every existing line untouched. A request carrying more than one issue
+is `blocked:` for `runesmith` to split; never append a second block for it. If the issue
+needs something append-only cannot express — the `status:` line, or frontmatter other
+than a new block — report it in `blocked:` for `runesmith`; do not edit it.
 
 ## Output Contract
 

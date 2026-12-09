@@ -19,14 +19,16 @@ owned by `./.opencode/GITHUB-ISSUES.md` § Write protocol, the `gh` commands by
 
 ## When to use
 
-- A body has been drafted from a topic skeleton and is about to be filed.
-- A filed body was edited and is about to be re-filed.
+- A body has been drafted from a topic skeleton, is finished and considered done,
+  and is about to be filed.
+- A filed body was edited by a human (`gh issue edit` is human-run) and the edited text
+  must be re-checked.
 
 ## When NOT to use
 
 - The legacy retrofit batches — they run through their own `apply.sh` and
   `revert.sh` (`./.opencode/GITHUB-ISSUES.md` § Retrofit) and are exempt.
-- Reviewing a written note — that is `loop-validation` and the five facets.
+- Reviewing a written note — that is `loop-validation` and the review panel.
 - Asking whether the Knowledge a service needs exists — that is `knowledge-gap`.
 - Checking whether a cited URL is live — that is `reviewer-source`.
 
@@ -56,11 +58,9 @@ owned by `./.opencode/GITHUB-ISSUES.md` § Write protocol, the `gh` commands by
 5. **File.** Only with no blocking item still open, run the create command in
    `create-github-issues` § Commands from the applied draft path. A blocking item
    the human does not settle stops the run — there is no skip path.
-6. **Comment.** Post the gaps the gate reported and the human accepted as one
-   `gh issue comment` per created issue, using the comment command in the same
-   skill. The comment is the record of what the body deliberately does not carry:
-   the field, the issue, the evidence and the human's decision. Nothing else — no
-   run summary, no restatement of the body.
+6. **Comment.** Post the accepted gaps on each created issue with the comment
+   command in the same skill. What the comment carries is owned by
+   `./.opencode/GITHUB-ISSUES.md` § Write protocol step 5.
 7. **Report.** One line each for what the gate found, what was applied, what was
    asked, and what was accepted and commented.
 

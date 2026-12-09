@@ -88,9 +88,9 @@ lack hosting detail.
 
 The inspection runs here, in the main agent, against the G1–G7 table above.
 
-- No review facet is launched. `reviewer-scope` reviews an *existing target file*
+- No reviewer is launched. `reviewer-scope` reviews an *existing target file*
   for placement and depth (`./.opencode/agents/reviewer-scope.md`); a concept with
-  no note has no target, and G1–G7 is this skill's taxonomy, not a facet
+  no note has no target, and G1–G7 is this skill's taxonomy, not a review
   criterion. Handing that agent a concept, a URL and this table asks it to review
   something its contract has no input for and no key to report.
 - Read only. Inspection reads existing notes and writes nothing; the guardrail is

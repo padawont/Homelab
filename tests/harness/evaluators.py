@@ -312,7 +312,7 @@ def report_has_keys(keys: Sequence[str], *, name: str = "report-has-keys") -> Ev
 def type_keys_present(keys: Sequence[str], *, name: str = "type-keys-present") -> Evaluator:
     """Every type key is present under ``types``, non-null, and a list.
 
-    ``REVIEW.md`` § Facet Report calls these the ALWAYS-present keys: the editor
+    ``REVIEW.md`` § Reviewer Report calls these the ALWAYS-present keys: the editor
     routes on key presence, so an omitted or null key breaks the lane downstream,
     not just the test.
     """

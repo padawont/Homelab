@@ -124,9 +124,9 @@ graph TD
   1. How the solution works internally
   2. How it fits into the homelab
 - No alternatives or considered options section — those belong in Research
-- Overlap is judged per `./.opencode/REVIEW.md` § The Five Facets.
+- Overlap is judged per `./.opencode/REVIEW.md` § The Review Plane.
 
 ## Agent Behaviour
 
-Role permissions, handoff contracts and escalation: `./.opencode/WORKFLOW.md`; facets and
-report shape: `./.opencode/REVIEW.md`.
+Role permissions, handoff contracts and escalation: `./.opencode/WORKFLOW.md`; the
+reviewer roster and report shape: `./.opencode/REVIEW.md`.

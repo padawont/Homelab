@@ -1,6 +1,6 @@
 ---
 title: "FileBrowser Quantum adoption research"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-10
 tags: [filebrowser-quantum, file-management, storage, research]

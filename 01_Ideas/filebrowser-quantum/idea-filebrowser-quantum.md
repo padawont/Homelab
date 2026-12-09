@@ -1,6 +1,6 @@
 ---
 title: "FileBrowser Quantum for homelab file access"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-08
 tags: [file-management, self-hosting, storage]

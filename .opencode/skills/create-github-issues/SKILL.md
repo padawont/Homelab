@@ -42,10 +42,10 @@ naming conventions — is owned by `./.opencode/GITHUB-ISSUES.md`.
 ## Guardrails
 
 - `gh issue edit` and `gh label list` are not on the hub's granted surface
-  (`./.opencode/agents/runesmith.md`), so edits and label changes are human-run
+  (`./.opencode/agents/build.md`), so edits and label changes are human-run
   steps. `gh issue close` is human-run for the same reason.
 - Never paste a body inline. `--body-file` needs a path the hub may write; which
-  paths those are is `./.opencode/agents/runesmith.md` § Negative Constraints.
+  paths those are is `./.opencode/agents/build.md` § Negative Constraints.
   The draft and the comment file both come from there.
 - No filing before the gate. Step 3 of § Workflow is not optional; which gaps
   block and how they are settled is owned by `find-gap-issue`, not restated here.

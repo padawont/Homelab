@@ -6,13 +6,13 @@ description: >
   files from the stage big chunk + available references + Templates/
   + section AGENTS.md. When research ran, each writer cites only its own
   file's verified list; otherwise it falls back to plan references marked
-  unverified. Marks stage TODOs done and reports to RuneSmith for the
+  unverified. Marks stage TODOs done and reports to build for the
   separate loop-validation step. Idea/S1 writes straight from the plan.
 ---
 
 # implement
 
-Stage writer executed by RuneSmith. Produces the actual PKM files from the
+Stage writer executed by build. Produces the actual PKM files from the
 plan's big chunk and, when available, the reference list `research` verified
 for each file. `implement` and `research` are modular — each can run without
 the other.
@@ -40,7 +40,7 @@ the other.
 - Default pipeline order is `research → implement`; neither hard-depends on
   the other.
 
-## Inputs (from RuneSmith in the main chat)
+## Inputs (from build in the main chat)
 
 - Stage big chunk: deliverable, concept per file, dependencies.
 - The verified per-file reference list from research (`kb | online | plan-only`)
@@ -69,8 +69,8 @@ pass, not this skill's. See `./.opencode/WORKFLOW.md` and
    - touches ONLY files within the current stage scope
 2. Wait for ALL writers to finish before proceeding.
 3. Mark the stage's main TODO and its `[Sx-name]` side TODOs done.
-4. Report files written to RuneSmith, then STOP. Do NOT run loop-validation
-   yourself — RuneSmith launches it as a separate step.
+4. Report files written to build, then STOP. Do NOT run loop-validation
+   yourself — build launches it as a separate step.
 
 ## Per-file writer contract
 
@@ -116,14 +116,14 @@ pass, not this skill's. See `./.opencode/WORKFLOW.md` and
 | Research did not run | Write from plan references only, each marked `unverified` |
 | All candidate sources dead | Research reported `dead`; Writer writes from plan refs marked `unverified` |
 | Idea/S1 stage | No research step; Writers use plan references only |
-| One writer fails | Wait for the rest, report the failure to RuneSmith — do not relaunch silently |
+| One writer fails | Wait for the rest, report the failure to build — do not relaunch silently |
 | Source verified but content irrelevant | Research marked it `wrong`; Writer must not cite it |
 
 ## Guardrails
 
 - Modular: runnable alone from plan references; never requires research.
 - Do NOT run when the user declines implementation.
-- Do NOT load or chain foundation, research, or loop-validation — RuneSmith drives.
+- Do NOT load or chain foundation, research, or loop-validation — build drives.
 - Do NOT load rs-* skills.
 - Only edit files within the current stage scope.
 - Every claim must cite a verified source, plan reference, or AGENTS.md rule — no fabrication.

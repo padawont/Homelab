@@ -23,7 +23,7 @@ CONTRACT = ROOT / ".opencode" / "GITHUB-ISSUES.md"
 AGENTS = ROOT / "AGENTS.md"
 FIND_GAP_AGENT = ROOT / ".opencode" / "agents" / "find-gap.md"
 FIND_GAP_SKILL = ROOT / ".opencode" / "skills" / "find-gap-issue" / "SKILL.md"
-RUNESMITH = ROOT / ".opencode" / "agents" / "runesmith.md"
+BUILD = ROOT / ".opencode" / "agents" / "build.md"
 
 TOPICS = (
     "epic",
@@ -325,7 +325,7 @@ def test_find_gap_skill_exists_and_defers_launching_to_the_hub():
     head = frontmatter(skill)
     assert re.search(r"^name: find-gap-issue$", head, re.MULTILINE)
     assert "effect: allow" not in head, "the skill must not grant itself a launch"
-    assert "runesmith" in skill, "the skill must name the hub as the launcher"
+    assert "build" in skill, "the skill must name the hub as the launcher"
     assert "before an issue is filed" in skill
 
 
@@ -352,10 +352,10 @@ def test_write_protocol_runs_the_gap_gate_before_filing(contract: str):
     assert "find-gap-issue" in steps[gate]
 
 
-def test_runesmith_may_comment_but_not_edit_or_close_an_issue():
-    head = frontmatter(read(RUNESMITH))
+def test_build_may_comment_but_not_edit_or_close_an_issue():
+    head = frontmatter(read(BUILD))
     assert re.search(
         r"action: shell,\s+resource: 'gh issue comment \*',\s+effect: allow", head
-    ), "runesmith.md does not grant `gh issue comment *`"
+    ), "build.md does not grant `gh issue comment *`"
     assert "gh issue edit" not in head
     assert "gh issue close" not in head

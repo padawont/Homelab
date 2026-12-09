@@ -40,8 +40,8 @@ existing references. `cluster-worker` chaining rules are in § Flow B.
 ## Coordination Rule
 
 **No spoke spawns another spoke.** Only the primary agent holds the spawn grant —
-`build` (canonical), with `runesmith` kept as its legacy alias; every
-handoff goes through it, and it is the only agent that speaks to the human.
+`build`; every handoff goes through it, and it is the only agent that speaks
+to the human.
 Two lanes run under it: the PKM pipeline (the spokes `worker`, `editor`,
 `cluster-worker`, `spec-writer`, the hub-launched `find-gap` gate, and the review
 panel of five integrity facets plus four WAF pillars) and the code pipeline (the

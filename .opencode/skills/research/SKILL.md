@@ -5,21 +5,21 @@ description: >
   the local KB first (target file + its own folder only); if the KB already
   covers a claim it uses that and skips the web. Otherwise fetches exactly
   ONE authoritative source per planned file (official docs or GitHub) and
-  reports the confirmed per-file list back to RuneSmith. READ-ONLY. Use after
+  reports the confirmed per-file list back to build. READ-ONLY. Use after
   foundation, standalone or before implement. Skipped for Idea/S1 and when
   the user declines implementation in a pipeline run.
 ---
 
 # research
 
-Source verifier executed by RuneSmith. Pins reliable sources for every
+Source verifier executed by build. Pins reliable sources for every
 planned file so `implement` writers can cite them. `research` and `implement`
 are modular — each can run without the other.
 
 > Agent handoff model: `reviewer-source` returns JSON to the hub — see
 > `./.opencode/REVIEW.md`.
 
-Division of labour: the hub (RuneSmith, `webfetch: allow`) runs the KB check and
+Division of labour: the hub (build, `webfetch: allow`) runs the KB check and
 fetches the one authoritative source per file; `reviewer-source` verifies the
 citations, as `./.opencode/agents/reviewer-source.md` defines.
 
@@ -52,7 +52,7 @@ load `knowledge-gap-research` to turn every fact that had to be sourced online
 into a standardized Knowledge gap (and, on confirmation, an epic or single
 issue). It is not a standalone Knowledge-base audit.
 
-## Inputs (from RuneSmith in the main chat)
+## Inputs (from build in the main chat)
 
 - Stage big chunk: deliverable, concept per file, dependencies.
 - Per-file candidate: ONE authoritative link per file (official docs or GitHub).
@@ -101,9 +101,9 @@ Two parts, both required:
    pinned; `origin: plan-only` says the file has no source and its writer must
    mark every claim `unverified`.
 
-Report both to RuneSmith, then STOP. The verified list is the hand-off contract
+Report both to build, then STOP. The verified list is the hand-off contract
 for `implement`; the reviewer report is the audit trail. Do NOT load implement —
-RuneSmith drives the next step.
+build drives the next step.
 
 > [!NOTE]
 > Writers cite only URLs that carry no P1–P2 `source` finding, drawn from this
@@ -155,7 +155,7 @@ RuneSmith drives the next step.
   are the review panel's business in `loop-validation`.
 - Never open a second website to replace a dead/wrong source.
 - READ-ONLY: never edit or write any content file.
-- Do NOT load or chain foundation, implement, or loop-validation — RuneSmith drives.
+- Do NOT load or chain foundation, implement, or loop-validation — build drives.
 - Do NOT load rs-* skills.
 - Idea/S1: skip research entirely.
 - Never fabricate a verification result — an unsettled citation stays

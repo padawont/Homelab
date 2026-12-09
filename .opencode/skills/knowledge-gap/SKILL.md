@@ -162,7 +162,7 @@ Propose, then confirm at filing:
 
 Read `./.opencode/GITHUB-ISSUES.md` for structure and `create-github-issues` for
 the commands. Write each body where the hub may write it
-(`./.opencode/agents/runesmith.md` § Negative Constraints) and pass that path to
+(`./.opencode/agents/build.md` § Negative Constraints) and pass that path to
 `--body-file`.
 
 1. Present the table and WAIT. The user picks the gaps and supplies the

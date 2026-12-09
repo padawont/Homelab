@@ -44,7 +44,7 @@ owned by `./.opencode/GITHUB-ISSUES.md` § Write protocol, the `gh` commands by
 1. **Lanes.** One lane per drafted body; every draft in the batch is a sibling of
    every other, in both directions. `N = 1` is a single-draft gate.
 2. **Launch.** The hub launches `find-gap` once per draft, in parallel, each with
-   the draft path, its topic and the sibling paths. Only `runesmith` holds
+   the draft path, its topic and the sibling paths. Only `build` holds
    `subagent: allow` (`./.opencode/WORKFLOW.md` § Coordination Rule), so this
    skill never launches anything — it says what the hub launches.
 3. **Apply.** Paste every `gaps[].proposal` verbatim into the draft, at the field
@@ -79,7 +79,7 @@ owned by `./.opencode/GITHUB-ISSUES.md` § Write protocol, the `gh` commands by
   under `.runesmith/*/pipeline/`. Never a note, never `AGENTS.md`, never
   `.opencode/`.
 - **Never file past a blocking item.** Step 5 has no skip path.
-- **Hub-launched.** The skill never launches `find-gap`; `runesmith` does.
+- **Hub-launched.** The skill never launches `find-gap`; `build` does.
 - **Retrofit stays exempt.** The legacy batches keep their `apply.sh` /
   `revert.sh` and are not run through this gate.
 - **No web.** URL liveness belongs to `reviewer-source`.

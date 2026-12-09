@@ -118,9 +118,10 @@ Then the table view:
   directly.
 - Ambiguous canonical or intentional repetition → `needs-human`.
 - An audit can produce more issues than one editor launch fixes: the hub launches
-  **one editor per confirmed issue**, serial on the same file
-  (`./.opencode/REVIEW.md` § Review Passes). Never batch issues into one editor and
-  never drop the excess.
+  **one editor per file per pass**, carrying that file's confirmed issues as an
+  ordered list of up to five, serial on the same file
+  (`./.opencode/REVIEW.md` § Review Passes). A sixth confirmed issue waits for
+  the next pass; none is dropped.
 
 ## Guardrails
 

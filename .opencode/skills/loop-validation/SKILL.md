@@ -4,16 +4,17 @@ description: >
   Validates and fixes Homelab PKM content with a converging review loop — the
   five integrity facets (source, accuracy, scope, structure, overlap) plus the
   four WAF pillars (reliability, security, operations, performance), hub-merged,
-  then one editor per confirmed issue, then delta passes until a pass adds no new
-  issue (cap 3). For VALIDATION ONLY: fixing issues in existing files/issues,
-  never creating new notes or content from scratch.
+  then one editor per file per pass carrying up to five ordered issues
+  (`./.opencode/REVIEW.md` § Review Passes), then delta passes until a pass adds
+  no new issue (cap 3). For VALIDATION ONLY: fixing issues in existing
+  files/issues, never creating new notes or content from scratch.
 ---
 
 # loop-validation
 
 > Agent handoff model: this loop is Flow D (parallel batch) — see
 > `./.opencode/WORKFLOW.md`; the review contract is `./.opencode/REVIEW.md`.
-> Each lane is `review panel -> merge -> one editor per issue`, hub-owned; no
+> Each lane is `review panel -> merge -> one editor per file`, hub-owned; no
 > spoke ever calls another spoke.
 
 ## When to use
@@ -41,21 +42,22 @@ review pass (full panel) -> merge + ledger -> fix chain -> delta pass
 | Step | Subagent | Focus |
 |---|---|---|
 | Producer | `worker` | **Skipped in validation** — the file already exists; `N = 1` review |
-| Reviewers | `reviewer-*` | The panel for the target: five integrity facets always; plus four WAF pillars on `03`/`04`/`05`. Each returns **one issue** |
-| Merge | `runesmith` (hub) | Concatenates the reports, dedupes, keeps the `settled` / `deferred` ledger |
-| Fix | `editor` | **One issue per launch**, serial on the same file |
+| Reviewers | `reviewer-*` | The target's preset: `core` = source, accuracy, structure on `01`/`02`; `full` = all nine on `03`–`05`. Each returns **one issue** |
+| Merge | `build` (hub) | Concatenates the reports, dedupes, keeps the `settled` / `deferred` ledger |
+| Fix | `editor` | **One editor per file per pass**, up to five ordered issues, serial on the same file |
 | Delta | `reviewer-*` | Changed hunks plus files the editor created; cannot re-file a settled issue |
 
 The reviewer roster, panel composition, one-issue rule, envelope and convergence
 rules are owned by `./.opencode/REVIEW.md` — this skill does not restate them.
-The hub (main agent / RuneSmith) owns the loop, launches the panel, merges,
+The hub (main agent / `build`) owns the loop, launches the panel, merges,
 keeps the ledger, and posts each pass and the final report. No spoke launches
 another spoke.
 
 ## Reviewer panel
 
-- Launch the whole panel for the target in parallel: five integrity facets on
-  every target; four pillars additionally on `03_Research`, `04_ADRs` and
+- Launch the whole panel for the target in parallel — the target's preset, not a
+  fixed width: `core` = source, accuracy and structure on
+  `01_Ideas`/`02_Knowledge`; `full` = all nine on `03_Research`, `04_ADRs` and
   `05_Implementations` (`./.opencode/REVIEW.md` § Panel composition).
 - The hub supplies the target plus sibling drafts for `overlap` only. A pillar
   reviewer on a `01`/`02` target returns a non-blocking coverage item — carry it,
@@ -76,9 +78,11 @@ another spoke.
 ## Editor
 
 - The only agent in the loop that edits files (`edit: allow`).
-- **One issue per launch.** The hub filters the merged report to the single issue
-  the editor will fix; the editor returns one `changes` entry and refuses a second
-  issue via `questions:`.
+- **One editor per file per pass, up to five ordered issues**
+  (`./.opencode/REVIEW.md` § Review Passes). The hub filters the merged report to
+  that file's ordered issues (maximum five); the editor applies them in order and
+  returns one `changes` entry per issue. A sixth confirmed issue waits for the
+  next pass.
 - Apply fixes for **confirmed** issues only, plus any correction the hub names
   directly — see `./.opencode/agents/editor.md` for both sources.
 - Every change cites its justification: a **source** (URL or `./` repo-relative
@@ -103,7 +107,8 @@ another spoke.
 ### 2. Pass 1 — full panel
 
 - Launch the panel in parallel, merge, post the merged report.
-- Launch **one editor per confirmed issue**, serial on the same file.
+- Launch **one editor per file per pass, up to five ordered issues**, serial on
+  that file (`./.opencode/REVIEW.md` § Review Passes).
 - Record each issue in the ledger as `settled` (applied, kept, or answered) or
   `deferred` (blocked, carried forward).
 
@@ -158,7 +163,7 @@ After the final pass, print a consolidated report per file:
   and nothing else.
 - Never guess (ambiguous → `unresolved` → hub escalates) or fabricate results.
 - **The editor never asks the human** — `question` is denied; the hub escalates.
-- **One issue per reviewer, one issue per editor.** A pass cannot fix what it did
-  not file.
+- **One issue per reviewer; up to five per editor, per file, per pass.** A pass
+  cannot fix what it did not file.
 - Keep the 3-pass cap and the zero-new-issues stop; do not reintroduce clean-round
   counts.

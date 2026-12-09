@@ -22,19 +22,20 @@ applied depends on the launch path — that caveat is owned by
 | `helm list` | list releases |
 
 `helm show` is explicitly excluded from Mode B: it fetches chart metadata and has no
-plan-execution value. Read-only discovery is `runesmith`'s; anything that mutates is
+plan-execution value. Read-only discovery is `build`'s; anything that mutates is
 the human's, before the plan is committed.
 
-## Three forms
+## One invocation form
 
-Every verb is whitelisted in three forms and all three are valid:
-
-- the bare local form — `kubectl get …` / `helm status …`;
-- the explicit-config form — `KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get …`;
-- the pinned `sshpass` transport form below.
+Every verb has exactly one granted form: the pinned `sshpass` transport line in
+§ Transport below. The bare local form — `kubectl get …` / `helm status …` — and the
+local explicit-config form — `KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get …` —
+are not granted. The node is remote: run from the hub host, either local form queries
+that host's kubeconfig, which is either absent or a different cluster, so a "verify"
+run could report on the wrong machine.
 
 The granted skills also accept `sudo k3s kubectl` for the root path, but `sudo` is
-denied in the agent, so that third form is not yours to run.
+denied in the agent, so that form is not yours to run either.
 
 ## Prefix matching, not a grammar
 

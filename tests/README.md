@@ -31,6 +31,7 @@ tests/
     test_run_agent.py             # offline parser tests
     test_catalog.py               # catalog contract
     test_workspace.py             # isolation guarantee
+  test_agent_docs.py              # six offline doc-conformance guards for .opencode
   fixtures/events/*.jsonl         # captured CLI output for the offline parser tests
 ```
 
@@ -38,7 +39,7 @@ tests/
 
 | Command | What it does | Cost |
 |---|---|---|
-| `devbox run test` | Offline: parsers, catalog, span bridge, isolation. Skips anything marked `live`. | **free** |
+| `devbox run test` | Offline: parsers, catalog, span bridge, isolation, six doc-conformance guards. Skips anything marked `live`. | **free** |
 | `devbox run eval` | The live sweep: `pytest --run-live`, 10 runs per test. | model calls |
 | `devbox run eval-agent worker` | Narrows the live sweep to one agent. | model calls |
 | `pytest -k test_evaluation_report` | Re-scores everything already recorded. No agent is invoked. | **free** |
@@ -342,8 +343,8 @@ the agents and the CLI, not the harness, but they change what a green test means
    servable via `--model` still returns that same 403 when it is the only thing in the
    agent's `model:` field. `.opencode/agents/*.md` `model:` values are declarations the
    CLI does not consult.
-3. **Permission frontmatter is not enforced on the `opencode run` path.** The ten
-   non-rs agents now use the v2 `permissions:` ordered list; a workspace copy with
+3. **Permission frontmatter is not enforced on the `opencode run` path.** The fifteen
+   non-RS agents now use the v2 `permissions:` ordered list; a workspace copy with
    `shell: allow` and the v2 list still left the agent with no shell tool. What the
    agent *says* about its own guardrails comes from the prose, not from an applied
    permission. A real subagent launch through `subagent` is untested.

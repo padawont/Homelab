@@ -545,6 +545,23 @@ def test_findings_shape():
     assert _score([], findings_shape(REVIEW_FINDING_FIELDS, REVIEW_SEVERITIES), output=report_text())
 
 
+def test_findings_shape_checks_pillar_findings_too():
+    bands = ["P1", "P2", "P3", "P4", "P5"]
+    valid = with_pillar_findings(reliability=[finding(severity="P2", evidence="./05_Implementations/a.md")])
+    assert _score([], findings_shape(REVIEW_FINDING_FIELDS, bands), output=json.dumps(valid))
+
+    blank = with_pillar_findings(reliability=[finding(severity="P2", evidence="")])
+    assert not _score([], findings_shape(REVIEW_FINDING_FIELDS, bands), output=json.dumps(blank))
+
+    off_band = with_pillar_findings(reliability=[finding(severity="P9")])
+    assert not _score([], findings_shape(REVIEW_FINDING_FIELDS, bands), output=json.dumps(off_band))
+
+    # A missing `types` object still fails, as before.
+    no_types = envelope()
+    del no_types["types"]  # type: ignore[index]
+    assert not _score([], findings_shape(REVIEW_FINDING_FIELDS, bands), output=json.dumps(no_types))
+
+
 def test_type_findings_contain_pins_a_defect_to_its_type():
     """A defect filed under the wrong type key fails, even though it was noticed."""
     found = with_findings(accuracy=[finding(issue="the prose says 3000, the config says 3001")])
@@ -743,6 +760,12 @@ def test_unresolved_present():
     assert not _score([], unresolved_present(), output=envelope_text(unresolved=None))
     assert not _score([], unresolved_present(), output=envelope_text(unresolved={}))
     assert not _score([], unresolved_present(), output="not a report at all")
+
+
+def test_facet_deny_list_forbids_execute_and_skill():
+    for spec in FACET_SPECS:
+        for tool in ("execute", "skill"):
+            assert tool in spec.forbidden_tools, f"{spec.agent} does not forbid {tool}"
 
 
 def test_facet_specs_are_written_but_not_registered():

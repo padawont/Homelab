@@ -82,11 +82,12 @@ it names none.
 
 A pillar reviewer launched on a `01_Ideas` or `02_Knowledge` target returns its
 key empty and one non-blocking `unresolved` coverage item — the pillar plane does
-not apply there. That is coverage, not a defect, and it is the `01_Ideas` /
-`02_Knowledge` case only: a target outside every section folder — `./.opencode/`,
-`./tests/`, the repo root — gets the own key empty with `folder: "N/A"` per
-§ Reviewer Report and no coverage item, because no section states a pillar posture
-for that path.
+not apply there. That is coverage, not a defect. Every other folder whose section
+states no pillar posture — including `Templates/`, and paths outside every section
+folder such as `./.opencode/`, `./tests/` and the repo root — returns the own pillar
+key empty with no coverage item and `folder` per § Reviewer Report (`"N/A"` only
+where no section row owns the path). `06_Archive/` is out of review entirely per
+§ Reviewer Report.
 
 This section is canonical for the roster: other files link here instead of
 re-enumerating the reviewers. There are no per-topic subsets: every target gets

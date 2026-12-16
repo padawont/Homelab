@@ -744,12 +744,13 @@ PILLAR_KEYS = ["reliability", "security", "operations", "performance"]
 ENVELOPE_KEYS = ["file", "folder", "types", "pillars", "unresolved", "verdict"]
 PKM_BANDS = ["P1", "P2", "P3", "P4", "P5"]
 
-# Every reviewer is read-only and denies edits, shell, delegation and `question`.
-FACET_DENY = REVIEWER_DENY
+# Every live reviewer is read-only and denies edits, shell, delegation, `question`,
+# and the `execute` and `skill` tools its frontmatter denies.
+FACET_DENY = [*REVIEWER_DENY, "execute", "skill"]
 
 # `source` and `accuracy` may fetch the web to read a citation; the other seven
 # reviewers deny both web tools, so their deny-lists carry them too.
-NO_WEB_DENY = [*REVIEWER_DENY, "webfetch", "websearch"]
+NO_WEB_DENY = [*FACET_DENY, "webfetch", "websearch"]
 
 # The pillar fixture: one node-main service note. The pillar plane applies to
 # `05_Implementations` (`REVIEW.md` § Panel composition), so each pillar reviewer may

@@ -34,7 +34,7 @@ description: >
 One lane per file, fixed order:
 
 ```
-review pass (full panel) -> merge + ledger -> fix chain -> delta pass
+review pass (target's preset) -> merge + ledger -> fix chain -> delta pass
         ^                                                    |
         +---------------- 0 new issues? stop ----------------+
 ```
@@ -59,6 +59,9 @@ another spoke.
   fixed width: `core` = source, accuracy and structure on
   `01_Ideas`/`02_Knowledge`; `full` = all nine on `03_Research`, `04_ADRs` and
   `05_Implementations` (`./.opencode/REVIEW.md` § Panel composition).
+- Every delta pass uses `core` regardless of folder, and a file created by the fix
+  chain (`split`, `extract`, `move`) gets `full`
+  (`./.opencode/REVIEW.md` § Panel composition).
 - The hub supplies the target plus sibling drafts for `overlap` only. A pillar
   reviewer on a `01`/`02` target returns a non-blocking coverage item — carry it,
   do not treat it as a defect.
@@ -104,7 +107,7 @@ another spoke.
   do not invent targets.
 - Batch mode: run one lane per file **in parallel** for speed.
 
-### 2. Pass 1 — full panel
+### 2. Pass 1 — target's preset
 
 - Launch the panel in parallel, merge, post the merged report.
 - Launch **one editor per file per pass, up to five ordered issues**, serial on
@@ -115,7 +118,10 @@ another spoke.
 ### 3. Delta passes
 
 - Re-run the panel against the diff: changed hunks plus files the editor created.
-  Supply the previous merged report and the ledger.
+  Every delta pass uses the `core` preset regardless of the target's folder, except
+  a file created by the fix chain (`split`, `extract`, `move`), which gets `full`
+  (`./.opencode/REVIEW.md` § Panel composition). Supply the previous merged report
+  and the ledger.
 - A reviewer that re-files a settled issue is logged as `already-settled` and
   dropped by the hub.
 - **Stop** when a pass adds zero new issues.
@@ -144,7 +150,7 @@ finding (wrong URL, unclear claim, conflict):
 | URL returns 403 / 5xx / times out | Indeterminate, not dead: `fix_hint: "needs-human"`, verdict `needs_recheck` — escalate immediately |
 | Editor can't cite a fix | Report `unresolved`/`deferred` → hub decides → hub asks the user |
 | Clean pass 1 | Stop — zero new issues is the stop condition; the old 7-clean-round question is retired |
-| Editor creates a file (`split`/`extract`) | It joins the lane and gets a full pass in the next delta round |
+| Editor creates a file (`split`/`extract`) | It joins the lane and gets `full` in the next delta round |
 | Reviewer re-files a settled issue | Hub logs `already-settled` and drops it |
 
 ## Report

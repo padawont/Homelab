@@ -103,8 +103,8 @@ permissions:
 Read `./.opencode/WORKFLOW.md` § Runbook and execute its steps in order. The
 specialists you launch live in `./.opencode/agents/`.
 
-The name `runesmith` survives only as a payload value in `escalate_to` and
-`recipient`; both name this agent.
+Payload values still carry the legacy name `runesmith` in `escalate_to` and
+`recipient`; read it as this agent (`./.opencode/WORKFLOW.md` § Ownership Matrix).
 
 ## PKM lane
 

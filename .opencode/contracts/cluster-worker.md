@@ -39,10 +39,14 @@ denied in the agent, so that form is not yours to run either.
 
 ## Prefix matching, not a grammar
 
-The permission matcher is a prefix glob. The verb must come **immediately** after
-`kubectl` or `helm` — `kubectl -n cv-sender get` is denied while
-`kubectl get -n cv-sender` is allowed. Flags are permitted only as far as they stay
-inside the verb above (e.g. `kubectl get pods -n cv-sender -o yaml`); anything that
+The permission matcher is a prefix glob, and this ordering rule applies inside the
+pinned `sshpass` transport line of § Transport: once the transport prefix and its
+`KUBECONFIG=/etc/rancher/k3s/k3s.yaml` argument are in place, the verb must come
+**immediately** after `kubectl` or `helm` — `<transport> kubectl -n cv-sender get`
+is denied while `<transport> kubectl get -n cv-sender` is allowed. A bare local form
+— `kubectl -n cv-sender get` or `kubectl get -n cv-sender` — is not granted at all
+(§ One invocation form). Flags are permitted only as far as they stay inside the
+verb above (e.g. `<transport> kubectl get pods -n cv-sender -o yaml`); anything that
 changes the verb is out of scope. Anything appended that is not a verb flag —
 redirection, a command separator, a quoted second command, or a
 kubeconfig/context/server override — is denied by the hardening rules that follow

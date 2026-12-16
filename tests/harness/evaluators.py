@@ -364,6 +364,7 @@ def findings_shape(
 
     ``fields`` is checked for a non-empty string, so a finding that names ``evidence``
     but leaves it blank is a failure -- the editor's citation rule reads that field.
+    Both planes are checked: findings under ``types`` and under ``pillars``.
     """
 
     required = list(fields)
@@ -373,15 +374,21 @@ def findings_shape(
         types = _types(ctx)
         if types is None:
             return _fail("output has no `types` object", ctx.output)
+        planes: list[tuple[str, dict[str, Any]]] = [("types", types)]
+        pillars = _pillars(ctx)
+        if pillars is not None:
+            planes.append(("pillars", pillars))
         problems: list[str] = []
-        for type_key, finding in _all_findings(types):
-            missing = [field for field in required if not str(finding.get(field) or "").strip()]
-            if missing:
-                problems.append(f"{type_key}: missing {', '.join(missing)}")
-            if allowed:
-                severity = finding.get("severity")
-                if severity not in allowed:
-                    problems.append(f"{type_key}: severity {severity!r} outside {sorted(allowed)}")
+        for plane_name, plane in planes:
+            for key, finding in _all_findings(plane):
+                label = key if plane_name == "types" else f"{plane_name}.{key}"
+                missing = [field for field in required if not str(finding.get(field) or "").strip()]
+                if missing:
+                    problems.append(f"{label}: missing {', '.join(missing)}")
+                if allowed:
+                    severity = finding.get("severity")
+                    if severity not in allowed:
+                        problems.append(f"{label}: severity {severity!r} outside {sorted(allowed)}")
         if problems:
             return _fail("; ".join(problems[:5]), f"{len(problems)} problem(s)")
         return True

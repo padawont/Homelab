@@ -169,7 +169,7 @@ hub can never chain past a refusal or a failure.
   "next_worker_input": {} }
 ```
 
-`state_after` is factual, not intent: `applied` lists the steps whose commands ran, `not_run` the steps beyond your slice or budget — each entry the step as written in `plan_source`, not the transport-wrapped shell line you ran — and `observed` is one line of node reality. `plan_source` is a string in every payload and is never null: echo the supplied path, and use `""` only when it was inherited from the parent run, the payload is a refusal (identified by `plan_id`), or no plan resolved. `next_worker_input` carries the remaining slice when the budget truncated your run, and also when a `step_range` ends before the plan — both return `chain_complete: false`.
+`state_after` is factual, not intent: `applied` lists the steps whose commands ran, `skipped_already_applied` the steps skipped as already applied, `not_run` the steps beyond your slice or budget — each entry the step as written in `plan_source`, not the transport-wrapped shell line you ran — and `observed` is one line of node reality. `skipped_already_applied` entries follow the same plan-source representation as written in `plan_source`. `plan_source` is a string in every payload and is never null: echo the supplied path, and use `""` only when it was inherited from the parent run, the payload is a refusal (identified by `plan_id`), or no plan resolved. `next_worker_input` carries the remaining slice when the budget truncated your run, and also when a `step_range` ends before the plan — both return `chain_complete: false`.
 
 Idempotency: before executing, check whether the slice is already applied (`kubectl get`, `helm history`). Skip any step whose effect is already present and report it in `state_after.skipped_already_applied`. Never re-apply a completed step.
 
@@ -182,7 +182,7 @@ One step outside the whitelist **inside your `step_range`** means `refused`, and
 ```json
 { "status": "refused", "plan_id": "cv-sender-rollback",
   "plan_source": "",
-  "step": "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl -n cv-sender scale deployment/cv-sender --replicas=0", "step_range": "1-6", "dry_run": false,
+  "step": "kubectl -n cv-sender scale deployment/cv-sender --replicas=0", "step_range": "1-6", "dry_run": false,
   "state_after": { "applied": [], "skipped_already_applied": [], "not_run": [], "observed": "nothing executed; refused before the first step" },
   "reason": "kubectl scale is outside the ten-verb whitelist", "escalate_to": "runesmith" }
 ```
@@ -200,20 +200,26 @@ refusal: no step inside `step_range` was dispatched.
 
 ```json
 { "status": "failed", "plan_id": "cv-sender-rollback", "plan_source": "",
-  "step": "KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm rollback cv-sender 3",
-  "step_range": "1-6", "dry_run": false,
+  "step": "helm rollback cv-sender 3",
+  "step_range": "1-2", "dry_run": false,
   "state_after": {
     "applied": ["helm rollback cv-sender 3"],
     "skipped_already_applied": [],
-    "not_run": ["KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get pods -n cv-sender"],
+    "not_run": ["kubectl get pods -n cv-sender"],
     "observed": "rollback returned an error; pods unchanged" },
   "reason": "helm rollback exited non-zero: release has no revision 3",
   "escalate_to": "runesmith" }
 ```
 
 `state_after` is factual: `applied` lists every step from `step_range` whose command ran
-(inspections included), `not_run` the failed step and every step after it, `observed` the
-one-line node fact that stopped the run. The keys are exactly `status`, `plan_id`,
+(inspections included), including the failed step when its command ran and exited non-zero,
+`skipped_already_applied` the steps skipped because their effect was already present before
+the failure, `not_run` only the steps after the failed step (not reached), and `observed` the
+one-line node fact that stopped the run. If the node becomes unreachable before a step runs,
+that step and everything after it are `not_run`, and the last command that ran stays in
+`applied`. Each list entry uses the same
+plan-source representation as written in `plan_source`, matching the completed payload's
+wording. The keys are exactly `status`, `plan_id`,
 `plan_source`, `step`, `step_range`, `dry_run`, `state_after`, `reason`, `escalate_to` —
 there is no `chain_complete` and no `next_worker_input`, because a failed slice never
 resumes automatically; the hub decides, after a human decision, whether to relaunch a

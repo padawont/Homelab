@@ -83,18 +83,23 @@ including the equal-rank `needs-human` remedy.
 
 ## Target Scope
 
-Three cases decide what you return, and only the first judges the note.
+What you return depends on where the target path sits
+(`./.opencode/REVIEW.md` § Panel composition, § Reviewer Report), and only the
+first case judges the note.
 
 - **`03_Research`, `04_ADRs`, `05_Implementations`** — the pillar plane applies and
   you judge the note against it (`./.opencode/REVIEW.md` § Panel composition).
 - **`01_Ideas`, `02_Knowledge`** — the plane does not apply: return
   `pillars.security` empty plus the one non-blocking coverage item
   `./.opencode/REVIEW.md` § Panel composition defines. That is coverage, not a defect.
-- **A target outside every section folder** — `./.opencode/`, `./tests/`, the repo
-  root — the plane does not apply and no section states a pillar posture for that
-  path, so there is nothing to cover: return `pillars.security` empty, report
-  `folder: "N/A"` per `./.opencode/REVIEW.md` § Reviewer Report, and file no coverage
-  item.
+- **Every other folder whose section states no pillar posture** — including
+  `Templates/`, and paths outside every section folder such as `./.opencode/`,
+  `./tests/` and the repo root — the plane does not apply and there is nothing to
+  cover: return `pillars.security` empty with no coverage item and report
+  `folder` per `./.opencode/REVIEW.md` § Reviewer Report (`"N/A"` only where no
+  section row owns the path).
+- **`06_Archive/`** — out of review entirely: no reviewer files against it
+  (`./.opencode/REVIEW.md` § Reviewer Report).
 
 ## Output Contract
 

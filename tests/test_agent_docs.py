@@ -8,10 +8,11 @@ phrase, and a second primary agent.
 Everything here is offline. The tests read the working tree and assert; nothing
 calls a model, the network or `gh`.
 
-The `rs-*` agent files are excluded from `test_agent_files_stay_within_the_line_range`.
-`rs-debugger.md` (274 lines), `rs-devops.md` (254) and `rs-test-writer.md` (327)
-already exceed the 250-line cap; that overrun is a separate defect with its own
-owner, not something this test should fail on.
+Three `rs-*` agent files are excluded from
+`test_agent_files_stay_within_the_line_range`: `rs-debugger.md` (274 lines),
+`rs-devops.md` (254) and `rs-test-writer.md` (327) already exceed the 250-line cap.
+That overrun is a separate tracked defect with its own owner, not something this
+test should fail on. The other `rs-*` files are within range and are checked.
 
 Vendored markdown under `.opencode/node_modules/` is third-party content, not
 repository prose, so every scan here skips it.
@@ -173,10 +174,17 @@ def test_every_agent_declares_permissions():
     assert not missing, f"agent frontmatter without a `permissions:` block: {missing}"
 
 
+# Known overruns: a separate tracked defect, not a reason to skip the other rs-* files.
+KNOWN_OVERRUNS = {"rs-debugger.md", "rs-devops.md", "rs-test-writer.md"}
+
+
 def test_agent_files_stay_within_the_line_range():
-    """Every non-RS agent file is 50-250 lines, counted as `./AGENTS.md` counts it."""
-    checked = [path for path in AGENT_FILES if not path.name.startswith("rs-")]
-    assert checked, f"no non-RS agent files found under {rel(AGENT_DIR)}"
+    """Every agent file except the three known rs-* overruns is 50-250 lines."""
+    checked = [path for path in AGENT_FILES if path.name not in KNOWN_OVERRUNS]
+    assert checked, f"no agent files found under {rel(AGENT_DIR)}"
+    assert any(path.name.startswith("rs-") for path in checked), (
+        "the rs-* files within range must be checked too"
+    )
     out_of_range = []
     for path in checked:
         physical = len(read(path).splitlines())

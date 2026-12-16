@@ -11,14 +11,13 @@ related_docs: []
 
 # GITHUB-ISSUES.md — Issue contract
 
-The canonical structure for every issue in `RunicEngines/knowledge-base`. Issues
-describe work on **this** repo (`padawont/Homelab`); the tracker lives elsewhere,
-the content does not.
+The canonical structure for every issue in `padawont/Homelab`. The tracker and
+the content live in the same repo.
 
 **Precedence.** This file owns issue structure. The filing skill
 (`./.opencode/skills/create-github-issues/SKILL.md`) owns the `gh` plumbing and
 nothing else. A GitHub issue form that disagrees with this file is a defect to
-be fixed in `knowledge-base`, never a licence to improvise. No agent, skill, or
+be fixed in this repo, never a licence to improvise. No agent, skill, or
 template restates these rules — they link here.
 
 ## Why an issue is shaped this way
@@ -93,7 +92,7 @@ sources:
 | `topic` | enum | one of the nine topics in § Topic anatomy |
 | `stage` | enum | `idea`, `knowledge`, `research`, `proposal`, `adr`, `implementation`, `epic` when the issue spans several stages, or `tooling` for a chore that edits agent definitions, skills, tests or repo tooling rather than PKM content |
 | `epic` | int or `null` | must equal the native parent; `null` only when there is no native parent — an epic, or a standalone chore |
-| `labels` | list | the first label is the topic's `Label` column in § Topic anatomy; any `area: *` values come from the `RunicEngines/knowledge-base` row of `./AGENTS.md` § Git Guidelines — the tracker's row, never this repo's |
+| `labels` | list | the first label is the topic's `Label` column in § Topic anatomy; any `area: *` values come from the `Labels (this repo and tracker, padawont/Homelab)` row of `./AGENTS.md` § Git Guidelines |
 | `outputs` | list | `./`-rooted paths under `01_Ideas/`–`05_Implementations/` or `Templates/`; for a `stage: tooling` chore, also under `.opencode/`, `tests/`, or the files `AGENTS.md`, `devbox.json` and `pyproject.toml`; `[]` only for an epic or a proposal; `<placeholder>` segments allowed |
 | `sources` | list | absolute URLs or `./` repo paths; never prose; `[]` only for an epic with no cited basis |
 
@@ -393,7 +392,7 @@ Given an issue number:
 1. Read the issue with `gh issue view` (filing skill § Commands).
 2. Parse the `issue-spec` fence. Validate `epic` against `parent.number`, the
    first label against § Topic anatomy's `Label` column and the rest against the
-   `RunicEngines/knowledge-base` row of `./AGENTS.md` § Git Guidelines, and each
+   `padawont/Homelab` row of `./AGENTS.md` § Git Guidelines, and each
    `outputs` root against this repo.
 3. **No fence** — reconstruct the four answers from the topic anatomy and the
    heading order, and report `spec: missing`. Never invent a path the body does
@@ -445,11 +444,11 @@ guess:
 ## Out of scope
 
 An issue is in scope only if its `outputs` land in this repo. Issues about
-another repo's content — the `#847` runehammer tree, NeutralWaste ADRs, and any
-`proposal` issue — are **out-of-scope records**: leave the body byte-for-byte
-untouched, list them in the retrofit report with a recommendation, and let the
-human decide whether to close, move, or add a section. Never rewrite them into
-Homelab terms.
+`RunicEngines/knowledge-base` or another repo's content — the `#847` runehammer
+tree, NeutralWaste ADRs, and any `proposal` issue — are **out-of-scope
+records**: leave the body byte-for-byte untouched, list them in the retrofit
+report with a recommendation, and let the human decide whether to close, move,
+or add a section. Never rewrite them into Homelab terms.
 
 ## Retrofit
 
@@ -467,6 +466,5 @@ batch is done when every re-fetched body parses and the exception list is explic
 
 ## Drift
 
-The contract, the issue forms in `knowledge-base`, and
-`tests/test_issue_contract.py` must agree. A disagreement is a failing test or a
-filed defect, in that order — never a silent local exception.
+The contract and `tests/test_issue_contract.py` must agree. A disagreement is a
+failing test or a filed defect, in that order — never a silent local exception.

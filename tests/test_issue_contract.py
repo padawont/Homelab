@@ -1,4 +1,4 @@
-"""The issue contract is the shape every issue in `RunicEngines/knowledge-base` takes.
+"""The issue contract is the shape every issue in `padawont/Homelab` takes.
 
 These tests pin the parts an agent depends on: that each of the nine topics has an
 anatomy row and a skeleton, that the skeleton's title prefix and label match the row,
@@ -171,7 +171,7 @@ def issue_labels() -> set[str]:
     line = next(
         row
         for row in read(AGENTS).splitlines()
-        if row.startswith("| Labels (issue repo,")
+        if row.startswith("| Labels (this repo")
     )
     return set(re.findall(r"`([^`]+)`", line))
 

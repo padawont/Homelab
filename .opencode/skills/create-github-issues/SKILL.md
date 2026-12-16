@@ -4,7 +4,7 @@ description: >
   Files GitHub epics and pipeline sub-issues for the Homelab PKM using the gh CLI.
   Use when creating an epic or a sub-issue (idea / knowledge / knowledge-audit /
   research / proposal / adr / implementation / chore) on the
-  RunicEngines/knowledge-base repo. Structure is owned by
+  padawont/Homelab repo. Structure is owned by
   ./.opencode/GITHUB-ISSUES.md; this skill only carries the commands. Never for
   writing notes.
 ---
@@ -16,8 +16,8 @@ order, the nine topic skeletons, the write protocol, the parent rule and the
 naming conventions — is owned by `./.opencode/GITHUB-ISSUES.md`.
 
 > [!IMPORTANT]
-> Every command below targets `RunicEngines/knowledge-base`. What belongs there
-> versus in `padawont/Homelab` is the contract's rule, not this skill's.
+> Every command below targets `padawont/Homelab`, which holds both the issue
+> tracker and the content.
 
 ## Workflow
 
@@ -33,11 +33,11 @@ naming conventions — is owned by `./.opencode/GITHUB-ISSUES.md`.
 
 | Command | Purpose |
 |---|---|
-| `gh issue create --title "Epic: {name}" --body-file {path} --label epic --repo RunicEngines/knowledge-base` | Create an epic |
-| `gh issue create --title "{Prefix}: {name}" --body-file {path} --label {label} --parent {epic} --repo RunicEngines/knowledge-base` | Create a sub-issue |
-| `gh issue comment {n} --body-file {path} --repo RunicEngines/knowledge-base` | Post the accepted gaps after filing |
-| `gh issue view {n} --json number,title,labels,parent,subIssues,body --repo RunicEngines/knowledge-base` | Read structure |
-| `gh issue list --state open --search "{concept}" --repo RunicEngines/knowledge-base` | Dedupe before filing |
+| `gh issue create --title "Epic: {name}" --body-file {path} --label epic --repo padawont/Homelab` | Create an epic |
+| `gh issue create --title "{Prefix}: {name}" --body-file {path} --label {label} --parent {epic} --repo padawont/Homelab` | Create a sub-issue |
+| `gh issue comment {n} --body-file {path} --repo padawont/Homelab` | Post the accepted gaps after filing |
+| `gh issue view {n} --json number,title,labels,parent,subIssues,body --repo padawont/Homelab` | Read structure |
+| `gh issue list --state open --search "{concept}" --repo padawont/Homelab` | Dedupe before filing |
 
 ## Guardrails
 

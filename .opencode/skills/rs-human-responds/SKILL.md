@@ -1,7 +1,7 @@
 ---
 name: rs-human-responds
 description: >
-  RuneSmith's faithful-answer contract: parse a specialist's needs_input,
+  build's faithful-answer contract: parse a specialist's needs_input,
   present each question to the human verbatim via the question tool, capture
   answers without paraphrase, and relaunch the source specialist with answers.
 license: MIT
@@ -17,7 +17,7 @@ metadata:
 
 `rs-human-responds` is the orchestrator-side contract that keeps the human
 the single decision-maker. When any specialist returns a `needs_input`
-payload, RuneSmith loads this skill to relay the questions to the human —
+payload, build loads this skill to relay the questions to the human —
 verbatim, without paraphrase or agent opinion — capture the answers exactly
 as given, and relaunch the requesting specialist with the answers appended.
 
@@ -25,7 +25,7 @@ This is the counterpart of `rs-ask-human` (specialist-side emit).
 
 ## When to Invoke
 
-Triggered when RuneSmith receives a `needs_input` payload from any
+Triggered when build receives a `needs_input` payload from any
 specialist (rs-spec-writer, rs-developer, rs-reviewer, rs-test-writer,
 rs-tech-writer, rs-devops, rs-debugger, rs-architect).
 
@@ -89,7 +89,7 @@ After relaunch, check the specialist's return:
 
 ## Guardrails
 
-- Never substitute RuneSmith's own answer for the human's.
+- Never substitute build's own answer for the human's.
 - Never reinterpret, reorder, or summarize the human's answers.
 - Never answer on the human's behalf to "keep the pipeline moving."
 - Never modify the `source` — the relaunch target is exactly the specialist
@@ -117,7 +117,7 @@ After relaunch, check the specialist's return:
 ## See Also
 
 - `rs-ask-human` — specialist-side structured question emit (the producer)
-- RuneSmith agent — owns this contract; the only agent with `question: allow`
+- build agent — owns this contract; the only agent with `question: allow`
 - Human Gate Patterns — AskQuestion strategies and decision binding
   (sibling knowledge-base repo at `knowledge/tooling/opencode/skills/human-gate/overview.md`)
 - Session–Subagent Boundary — subagents never decide; the session relays

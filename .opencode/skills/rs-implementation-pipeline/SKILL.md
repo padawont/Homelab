@@ -4,7 +4,7 @@ description: >
   Planning aid for pipeline design. Conducts a 3-round, 9-question
   interview to produce pipeline-config.yaml. Defines stage ordering
   (TDD/non-TDD), gate placement, review cycle limits, severity
-  thresholds, and artifact paths. RuneSmith orchestrates the interview,
+  thresholds, and artifact paths. build orchestrates the interview,
   launches specialist agents directly per stage, runs gates and
   escalation, and maintains pipeline state.
 license: MIT
@@ -21,7 +21,7 @@ metadata:
 The rs-implementation-pipeline skill is a planning aid for pipeline-based
 development. It conducts a structured 3-round, 9-question interview with
 the user to capture their project's implementation preferences, then
-generates a `pipeline-config.yaml` that defines how RuneSmith executes the
+generates a `pipeline-config.yaml` that defines how build executes the
 pipeline.
 
 Key characteristics:
@@ -30,7 +30,7 @@ Key characteristics:
   auto-detected by rs-discover, asked only as fallbacks). Each question maps
   directly to a field in `pipeline-config.yaml`.
 - **Config-generating**: Produces a single YAML artifact —
-  `pipeline-config.yaml` — that RuneSmith reads to determine stage
+  `pipeline-config.yaml` — that build reads to determine stage
   order, gate placement, review cycle limits, and artifact paths.
 - **Auto-detecting**: Chains rs-discover before Round 1 to detect
   language/framework, test/lint/build commands from the codebase. Q1–Q4
@@ -39,7 +39,7 @@ Key characteristics:
 - **TDD-aware**: Supports both TDD (test-first: spec → test → implement →
   review → docs) and non-TDD (implement-first: spec → implement → test →
   review → docs) stage orderings.
-- **RuneSmith-orchestrated and RuneSmith-executed**: RuneSmith (the
+- **build-orchestrated and build-executed**: build (the
   orchestrator / primary agent) owns interview flow, stage execution, human
   gate presentation, and escalation handling. It launches the drafter
   specialist and two independent reviewers directly per stage, runs the fix
@@ -47,22 +47,22 @@ Key characteristics:
   intermediate orchestrator subagent — flat delegation only.
 - **Human-gated**: Supports three gate strategies (`every_stage`,
   `end_only`, `custom`) that determine where human approval is required
-  during pipeline execution. After each stage's gate validation, RuneSmith
+  during pipeline execution. After each stage's gate validation, build
   presents the human gate.
 - **Question routing**: Specialists never talk to the human. If a specialist
   needs input it returns a `needs_input` payload (via `rs-ask-human`);
-  RuneSmith presents it via the question tool and relaunches the specialist
+  build presents it via the question tool and relaunches the specialist
   with verbatim answers (via `rs-human-responds`).
 
 ## When to Invoke
 
 Trigger conditions:
 
-- A new implementation session starts on a feature branch and RuneSmith
+- A new implementation session starts on a feature branch and build
   needs a pipeline config before dispatching specialists.
 - The user explicitly requests pipeline setup (e.g., "Set up an
   implementation pipeline for this feature").
-- The active session lacks a `pipeline-config.yaml` and RuneSmith
+- The active session lacks a `pipeline-config.yaml` and build
   determines one is needed.
 - After a significant change to project structure (new language, test
   framework, build system) invalidating an existing pipeline config.
@@ -70,7 +70,7 @@ Trigger conditions:
 Do NOT invoke when:
 
 - A valid `pipeline-config.yaml` already exists for the current session
-  and no project changes have occurred. RuneSmith should not auto-invoke
+  and no project changes have occurred. build should not auto-invoke
   when config exists. If the user explicitly requests reconfiguration,
   the skill detects the existing config and prompts for re-interview
   confirmation.
@@ -83,7 +83,7 @@ Do NOT invoke when:
 
 ### Interview Template — 3 Rounds, 9 Questions
 
-The interview proceeds in 3 sequential rounds. RuneSmith presents questions
+The interview proceeds in 3 sequential rounds. build presents questions
 one at a time, records answers, and advances to the next round after all
 questions in the current round are answered.
 
@@ -105,7 +105,7 @@ Confirm with user.
 #### Round 1: Project Setup (Q1–Q4 — Auto-Detected, Fallback-Only)
 
 Captures the project's toolchain: language/framework, test runner, linter,
-and build command. Before presenting any questions, RuneSmith chains
+and build command. Before presenting any questions, build chains
 rs-discover to auto-detect answers from the codebase. Questions are only
 presented as fallbacks when rs-discover returns `unknown` for the
 corresponding field. If all four fields are detected, Round 1 may complete
@@ -225,7 +225,7 @@ pipeline:
       window: "all" # "all" = across all cycles within the current stage; also supports "sliding-N"
 
   analysis:
-    plan_review: "on_demand" # on_demand | off. RuneSmith launches rs-architect
+    plan_review: "on_demand" # on_demand | off. build launches rs-architect
                              # for plan review on complex stages and escalation.
 
   artifacts:
@@ -255,17 +255,17 @@ escalation:
   triggers:
     - type: conflict
       description: "Two reviewers produce contradictory findings on the same file/line"
-      action: ask_question # RuneSmith-handled: presents to human
+      action: ask_question # build-handled: presents to human
     - type: recurrence
       description: "Same finding survives its fix and reappears in 3+ passes within a single stage"
-      action: return_failed # RuneSmith-handled: returns failed to user
+      action: return_failed # build-handled: returns failed to user
     - type: adjudication
       description: "Reviewer conflict or a trade-off beyond reviewer scope; needs-discussion status"
-      action: ask_question # RuneSmith-handled: presents to human
+      action: ask_question # build-handled: presents to human
     - type: cycle-exhaustion
       description: "A stage exhausts its maximum review passes without passing all gates"
-      action: return_failed # RuneSmith-handled: returns failed to user
-  question: true # global enable flag for RuneSmith-handled AskQuestion triggers (conflict, adjudication). When false, all escalations use return_failed and no AskQuestion is presented.
+      action: return_failed # build-handled: returns failed to user
+  question: true # global enable flag for build-handled AskQuestion triggers (conflict, adjudication). When false, all escalations use return_failed and no AskQuestion is presented.
 ```
 
 ### TDD vs Non-TDD Paths
@@ -307,7 +307,7 @@ Tests written **after** implementation.
 ### Review Cycle Loop
 
 The review stage runs a **four-pillar panel**, not one reviewer with a checklist.
-RuneSmith launches one fresh `rs-reviewer` subagent per pillar, in parallel, with
+build launches one fresh `rs-reviewer` subagent per pillar, in parallel, with
 a single `pillar` input:
 
 | pillar | covers | band |
@@ -347,7 +347,7 @@ Cycle rules:
 2. **Fresh subagents**: Each pass invokes fresh reviewers. No `task_id` reuse.
 3. **One issue per reviewer**: a reviewer never files a list; the panel returns at
    most four issues per pass.
-4. **Fix chain (one issue per launch)**: RuneSmith relaunches the drafter once per
+4. **Fix chain (one issue per launch)**: build relaunches the drafter once per
    confirmed issue, serial on the same file. S1–S3 are auto-fixed without human
    intervention; S4–S5 are presented via `AskQuestion`.
 5. **Ledger**: every issue is recorded `settled` or `deferred` in
@@ -364,7 +364,7 @@ Cycle rules:
 10. **Human decision binding**: Every decision a human makes through a gate
     or escalation is appended to all subsequent reviewer prompts as a
     `human_decisions` block. Reviewers must not re-flag settled findings;
-    RuneSmith filters re-flagged findings from the fix list (logged as
+    build filters re-flagged findings from the fix list (logged as
     `already-decided-by-human`, does not increment recurrence).
 
 The state file (`pipeline-state.yaml`) tracks each finding across passes:
@@ -400,18 +400,18 @@ needs_input:
       blocking: true
 ```
 
-RuneSmith loads `rs-human-responds`, presents each question to the human
+build loads `rs-human-responds`, presents each question to the human
 via the question tool **verbatim**, captures answers, and relaunches the
 `source` specialist (fresh subagent) with the answers appended. It loops
 until no further `needs_input` remains and blocks on `blocking: true`.
 
 ### Plan Review (Deep Analysis)
 
-When `pipeline.analysis.plan_review: on_demand`, RuneSmith launches
+When `pipeline.analysis.plan_review: on_demand`, build launches
 `rs-architect` (the deep-analysis / plan-review specialist) to review a
 plan/spec before a complex stage executes, or as a second opinion during
 escalation. `rs-architect` returns a verdict (`approve` / `revise` /
-`reject`) + findings, which RuneSmith consumes like any gate input. A
+`reject`) + findings, which build consumes like any gate input. A
 per-stage `requires_analysis` flag can force review for specific stages.
 
 ### Gate Strategies
@@ -497,18 +497,18 @@ AskQuestion example (user selected gates at spec and review):
 
 ### Escalation Triggers
 
-Escalation follows a **RuneSmith-handled model**: all triggers are processed
-by RuneSmith, either by presenting to the human via `AskQuestion` or by
+Escalation follows a **build-handled model**: all triggers are processed
+by build, either by presenting to the human via `AskQuestion` or by
 returning a structured `failed` summary.
 
 | #   | Trigger          | Description                                                                          | Handled By    | Escalation Action                                                                 |
 | --- | ---------------- | ------------------------------------------------------------------------------------ | ------------- | --------------------------------------------------------------------------------- |
-| 1   | Conflict         | Two reviewers produce contradictory findings on the same file/line.                 | RuneSmith     | RuneSmith presents side-by-side comparison via `AskQuestion`.                     |
-| 2   | Recurrence       | Same finding appears in 3+ cycles within a single stage.                             | RuneSmith     | RuneSmith returns `failed` status with recurrence details. May re-launch.         |
-| 3   | Adjudication     | A trade-off beyond reviewer scope, or needs-discussion from a reviewer/rs-architect. | RuneSmith     | RuneSmith presents trade-off analysis via `AskQuestion`.                          |
-| 4   | Cycle-Exhaustion | `pass_count >= max_cycles` with unresolved S1–S3 findings.                           | RuneSmith     | RuneSmith returns `failed` status with summary of unresolved findings.            |
+| 1   | Conflict         | Two reviewers produce contradictory findings on the same file/line.                 | build     | build presents side-by-side comparison via `AskQuestion`.                     |
+| 2   | Recurrence       | Same finding appears in 3+ cycles within a single stage.                             | build     | build returns `failed` status with recurrence details. May re-launch.         |
+| 3   | Adjudication     | A trade-off beyond reviewer scope, or needs-discussion from a reviewer/rs-architect. | build     | build presents trade-off analysis via `AskQuestion`.                          |
+| 4   | Cycle-Exhaustion | `pass_count >= max_cycles` with unresolved S1–S3 findings.                           | build     | build returns `failed` status with summary of unresolved findings.            |
 
-When RuneSmith detects recurrence or cycle-exhaustion, it writes the full
+When build detects recurrence or cycle-exhaustion, it writes the full
 context to `gate-report.json`, sets the stage status to `failed`, and
 presents the failure to the human (per gate placement strategy) or aborts
 the pipeline.
@@ -554,48 +554,48 @@ File purposes:
 | File                            | Purpose                                            |
 | ------------------------------- | -------------------------------------------------- |
 | `pipeline-config.yaml`          | Immutable config from interview (this skill)       |
-| `pipeline-state.yaml`           | Runtime state tracking (RuneSmith updates per event) |
+| `pipeline-state.yaml`           | Runtime state tracking (build updates per event) |
 | `stage-N-name/output.md`        | Stage output (stage executor)                      |
-| `stage-N-name/gate-report.json` | Structured gate validation (RuneSmith)             |
+| `stage-N-name/gate-report.json` | Structured gate validation (build)             |
 | `stage-N-name/findings.json`    | Review findings (rs-reviewer)                      |
 
-### RuneSmith Responsibility Boundary
+### Orchestrator Responsibility Boundary
 
 | Responsibility                                         | Owner     |
 | ------------------------------------------------------ | --------- |
-| Interview, config generation                           | RuneSmith |
-| Launch specialist agents per stage                     | RuneSmith |
-| Present human gates, await response                    | RuneSmith |
-| Human-required escalation (conflict, adjudication)     | RuneSmith (via question tool) |
-| Execute a single stage                                 | Specialist agent (launched by RuneSmith) |
-| Read config for current stage                          | RuneSmith |
-| Delegate to specialist agents (drafter, reviewers)     | RuneSmith |
-| Validate gate conditions                               | RuneSmith |
-| Apply auto-fixes (S1–S3)                               | RuneSmith (re-launch drafter) |
-| Write `gate-report.json`, update `pipeline-state.yaml` | RuneSmith |
-| Monitor `max_cycles`, detect recurrence                | RuneSmith |
-| Auto-fix escalation (recurrence, cycle-exhaustion)     | RuneSmith (returns `failed`) |
-| Question routing (specialist → human → relaunch)       | RuneSmith (via rs-human-responds) |
-| Plan review / deep analysis                            | rs-architect (launched by RuneSmith) |
-| Writing code, specs, docs, tests, or configs           | Specialist agents (launched by RuneSmith) |
-| Direct invocation of specialist agents                 | RuneSmith only (flat delegation) |
+| Interview, config generation                           | build |
+| Launch specialist agents per stage                     | build |
+| Present human gates, await response                    | build |
+| Human-required escalation (conflict, adjudication)     | build (via question tool) |
+| Execute a single stage                                 | Specialist agent (launched by build) |
+| Read config for current stage                          | build |
+| Delegate to specialist agents (drafter, reviewers)     | build |
+| Validate gate conditions                               | build |
+| Apply auto-fixes (S1–S3)                               | build (re-launch drafter) |
+| Write `gate-report.json`, update `pipeline-state.yaml` | build |
+| Monitor `max_cycles`, detect recurrence                | build |
+| Auto-fix escalation (recurrence, cycle-exhaustion)     | build (returns `failed`) |
+| Question routing (specialist → human → relaunch)       | build (via rs-human-responds) |
+| Plan review / deep analysis                            | rs-architect (launched by build) |
+| Writing code, specs, docs, tests, or configs           | Specialist agents (launched by build) |
+| Direct invocation of specialist agents                 | build only (flat delegation) |
 | Orchestrator role contract                             | See AGENTS.md |
 
 ### Stage Dispatch Loop
 
 After the interview is confirmed and `pipeline-config.yaml` is generated,
-RuneSmith iterates through stages in the order defined by the TDD or
+build iterates through stages in the order defined by the TDD or
 non-TDD path. For each stage:
 
 ```
 for each stage in pipeline.stages (ordered):
-  1. RuneSmith launches the drafter specialist directly (per stage_agent_map):
+  1. build launches the drafter specialist directly (per stage_agent_map):
      rs-spec-writer | rs-developer | rs-test-writer | rs-tech-writer | rs-devops
      (the review stage has no drafter — it starts at step 4)
   2. Drafter produces output to {artifacts-root}/stages/stage-N-{name}/output.md
   3. If the drafter returns needs_input → question routing (rs-ask-human /
      rs-human-responds) → relaunch drafter with answers
-  4. RuneSmith launches the four-pillar review panel (fresh rs-reviewer
+  4. build launches the four-pillar review panel (fresh rs-reviewer
      subagents, one pillar each, parallel, no task_id reuse) on the drafter
      output — reliability, security, operations, performance; each returns one
      issue
@@ -607,9 +607,9 @@ for each stage in pipeline.stages (ordered):
   7. If recurrence or cycle-exhaustion → escalate per escalation model
   8. If plan_review is on_demand and the stage is complex (or requires_analysis
      set) → launch rs-architect for plan review / deep analysis
-  9. RuneSmith validates gate conditions; writes gate-report.json; updates
+  9. build validates gate conditions; writes gate-report.json; updates
      pipeline-state.yaml
- 10. RuneSmith presents human gate per placement strategy
+ 10. build presents human gate per placement strategy
  11. If human rejects → re-launch stage for rework
  12. If human approves → next stage
 ```
@@ -622,7 +622,7 @@ Each drafter/reviewer invocation receives:
 - Prior `human_decisions` blocks relevant to the stage
 - An empty review findings context (no cross-contamination)
 
-Stage dispatch is strictly sequential — RuneSmith waits for each stage to
+Stage dispatch is strictly sequential — build waits for each stage to
 complete before launching the next. No parallel stage execution.
 
 ## Required Permissions
@@ -647,24 +647,24 @@ complete before launching the next. No parallel stage execution.
 | rs-discover            | Before Round 1, required — auto-detect project setup | Detect language/framework, test/lint/build commands; results suppress Q1–Q4 when known |
 | rs-consult             | During interview if user is uncertain       | Guidance on technology choices               |
 | rs-ask-human           | When a specialist needs human input         | Emit structured `needs_input` payload        |
-| rs-human-responds      | When RuneSmith receives `needs_input`       | Faithful verbatim presentation + relaunch    |
+| rs-human-responds      | When build receives `needs_input`       | Faithful verbatim presentation + relaunch    |
 | rs-review-methodology  | During review execution (by rs-reviewer)    | Pillar-to-checklist map                      |
 | rs-review-severity     | During review classification (by rs-reviewer) | S1–S5 severity classification              |
 | rs-review-architecture | During review cycle (by rs-reviewer)        | WAF 4-pillar definitions (cost omitted)      |
 | rs-review-security     | During review cycle (by rs-reviewer)        | Security pillar domain detail                |
 
 **Fallback**: If rs-scratchpad `init` fails or returns no session path,
-RuneSmith falls back to `.runesmith/{date}-{sanitized-branch}/pipeline/` as
+build falls back to `.runesmith/{date}-{sanitized-branch}/pipeline/` as
 the artifact root and notifies the user.
 
 ## See Also
 
-- runesmith — The orchestrator that consumes `pipeline-config.yaml` and
+- build — The orchestrator that consumes `pipeline-config.yaml` and
   executes stages directly
 - rs-architect — Deep-knowledge / deep-code-analysis / plan-review
   specialist (optional, on demand)
 - rs-ask-human — Specialist-side structured question emit contract
-- rs-human-responds — RuneSmith-side faithful verbatim answer contract
+- rs-human-responds — build-side faithful verbatim answer contract
 - rs-discover — Codebase scanner for automated interview answers
 - rs-consult — Domain guidance during interview
 - rs-scratchpad — Session path management for artifacts

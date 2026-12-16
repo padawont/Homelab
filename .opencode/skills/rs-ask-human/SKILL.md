@@ -3,7 +3,7 @@ name: rs-ask-human
 description: >
   Leaf meta-skill for specialists needing human input: decide whether the
   gap truly requires the human, craft one precise bounded question per gap,
-  and emit a structured needs_input payload for RuneSmith to relay verbatim.
+  and emit a structured needs_input payload for build to relay verbatim.
 license: MIT
 compatibility: opencode
 metadata:
@@ -18,11 +18,11 @@ metadata:
 `rs-ask-human` is the specialist-side contract for routing human questions
 to the orchestrator. When a specialist cannot resolve a gap through its own
 analysis or `rs-consult`, it uses this skill to emit a structured
-`needs_input` payload. RuneSmith relays the questions to the human and
+`needs_input` payload. build relays the questions to the human and
 relaunches the specialist with the answers.
 
 It exists because specialists NEVER use the `question` tool (their
-`question` permission is `deny`). Only RuneSmith talks to the human.
+`question` permission is `deny`). Only build talks to the human.
 
 ## When to Invoke
 
@@ -102,7 +102,7 @@ The `needs_input` payload is the ONLY output of this skill. Fields:
 
 - Never ask what can be derived from the codebase, docs, or web.
 - Never guess or fabricate a fallback answer when blocked.
-- Always attach `source` so RuneSmith knows which specialist to relaunch.
+- Always attach `source` so build knows which specialist to relaunch.
 - One question per gap; cap questions per payload (typically ≤ 3).
 - Mark genuinely blocking questions `blocking: true`; optional clarifications
   `blocking: false`.
@@ -113,7 +113,7 @@ The `needs_input` payload is the ONLY output of this skill. Fields:
 | Tool | Required | Scope                  | Purpose                                   |
 | ---- | -------- | ---------------------- | ----------------------------------------- |
 | read | No       | —                      | Re-reading context to confirm the gap (optional) |
-| question | No   | —                      | NEVER used — the payload routes through RuneSmith |
+| question | No   | —                      | NEVER used — the payload routes through build |
 
 The skill itself needs no special permissions; it only produces a YAML
 return value. The consuming specialist's existing read/analysis permissions
@@ -124,12 +124,12 @@ suffice.
 | Skill | When to Chain | Purpose |
 | ----- | ------------- | ------- |
 | rs-consult      | Before emitting, if the gap is a knowledge gap | Resolve without the human if possible |
-| rs-human-responds | Downstream, consumed by RuneSmith          | RuneSmith relays the payload verbatim and relaunches |
+| rs-human-responds | Downstream, consumed by build          | build relays the payload verbatim and relaunches |
 
 ## See Also
 
-- `rs-human-responds` — RuneSmith-side faithful-answer contract (the consumer)
+- `rs-human-responds` — build-side faithful-answer contract (the consumer)
 - `rs-consult` — Try this first for knowledge gaps
-- RuneSmith agent — the orchestrator that routes questions to the human
+- build agent — the orchestrator that routes questions to the human
 - Session–Subagent Boundary — subagents never interact with the user directly
   (sibling knowledge-base repo at `knowledge/tooling/opencode/skills/session-subagent-boundary.md`)

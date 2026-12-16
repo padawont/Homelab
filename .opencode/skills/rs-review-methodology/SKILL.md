@@ -24,7 +24,7 @@ Orchestrate pull request reviews with a repeatable methodology. Applies a 7-step
 - The user requests a specific review type (full, quick, security).
 
 This skill maps checklist steps onto the four WAF pillars; it never launches
-another reviewer. Fan-out belongs to RuneSmith (`./.opencode/WORKFLOW.md`
+another reviewer. Fan-out belongs to build (`./.opencode/WORKFLOW.md`
 § Coordination Rule).
 
 Do NOT invoke when:
@@ -78,7 +78,7 @@ launch judges one pillar and returns one issue:
 | `performance` | no step in this checklist — judged from `rs-review-code` § 9-Category Checklist (category 9) and `rs-review-architecture` |
 
 `cost` is omitted (`./.opencode/REVIEW.md` § The Review Plane). This skill never
-chains a downstream reviewer — RuneSmith launches the panel.
+chains a downstream reviewer — build launches the panel.
 
 ## Output Format
 

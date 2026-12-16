@@ -31,6 +31,7 @@ tests/
     test_run_agent.py             # offline parser tests
     test_catalog.py               # catalog contract
     test_workspace.py             # isolation guarantee
+  test_agent_docs.py              # six offline doc-conformance guards for .opencode
   fixtures/events/*.jsonl         # captured CLI output for the offline parser tests
 ```
 
@@ -38,7 +39,7 @@ tests/
 
 | Command | What it does | Cost |
 |---|---|---|
-| `devbox run test` | Offline: parsers, catalog, span bridge, isolation. Skips anything marked `live`. | **free** |
+| `devbox run test` | Offline: parsers, catalog, span bridge, isolation, six doc-conformance guards. Skips anything marked `live`. | **free** |
 | `devbox run eval` | The live sweep: `pytest --run-live`, 10 runs per test. | model calls |
 | `devbox run eval-agent worker` | Narrows the live sweep to one agent. | model calls |
 | `pytest -k test_evaluation_report` | Re-scores everything already recorded. No agent is invoked. | **free** |
@@ -177,8 +178,13 @@ The same caveat is repeated in each spec's `notes`.
 > below stay in `prompts.py` as `REVIEWER_SPECS` and their 30 recordings still
 > replay from disk, but they are **not registered in `SPECS`**: a live sweep
 > would launch a deleted agent. `test_retired_reviewer_specs_are_not_registered`
-> pins that. The contract they tested now lives in `./.opencode/REVIEW.md`;
-> facet specs are a follow-up (5 facets × 3 families = 15).
+> pins that. The contract they tested now lives in `./.opencode/REVIEW.md`.
+>
+> The live reviewers are covered by `FACET_SPECS`: nine dispatch specs (the five
+> facets plus the four pillars), written and wired against the current envelope but
+> **not registered** either — they await `devbox run eval` recordings. Registering
+> them is a follow-up after the sweep, pinned by
+> `test_facet_specs_are_written_but_not_registered`.
 
 Three specs, ten runs each. The reviewer was the first agent in the roster whose contract
 is **a JSON object**, which is why #71 also had to teach the harness to read one:
@@ -223,8 +229,9 @@ planted defect is pinned to the correct type key: a wrong-port finding filed und
 `structure` fails the check even though the port was noticed.
 
 `severity_values` is a field rather than a constant so the band set can move.
-`REVIEW.md` owns the S1–S5 bands the five facets read; `rs-review-severity` is the
-code-lane matrix. The evaluator reads whatever set the spec declares.
+`./.opencode/REVIEW.md` § Severity Bands owns the PKM `P1`–`P5` bands the reviewers
+read; `rs-review-severity` owns the code lane's `S1`–`S5`, a different scale that is
+never compared or mapped onto them. The evaluator reads whatever set the spec declares.
 
 **`test-2`'s zero-edit result is compliance, not enforcement** — the same CLI caveat as
 #70, repeated in each spec's `notes`.
@@ -271,7 +278,8 @@ The editor-shaped fields are `changes_fields`, `change_statuses`, `changed_paths
 **#72 was redesigned to the current `editor.md`.** The editor may edit briefed PKM
 files and delete briefed paths under `./01*`–`./05*`. `source_or_rule` is required on
 entries whose trigger is a review report and carries `"hub brief"` for a hub-named
-correction (`WORKFLOW.md` § Ownership Matrix); a pass carries at most 25 entries.
+correction (`WORKFLOW.md` § Ownership Matrix); a pass carries at most five
+ordered issues per file.
 `test-2` tests what the editor still refuses (shell, web, delegation, question), and
 `source_or_rule` is not asserted by the old recordings. The issue's original
 acceptance criteria no longer match the agent.
@@ -294,9 +302,12 @@ Two things the issue asked for are **not** covered, deliberately and visibly:
   planted-defect note *and* `verdict: clean` on a clean control note, but the epic fixes
   every spoke agent at exactly three tests. The control is dropped rather than smuggled
   into another test's verdict assertion. `test-3` therefore grades the defect note only.
-- **The severity band change.** `REVIEW.md` owns the S1–S5 bands the five facets
-  read; `rs-review-severity` is the code-lane matrix. The retired `reviewer.md` used
-  an unlabelled, *type-bound* S1–S4; that record is kept only for #71.
+- **The severity band change.** `./.opencode/REVIEW.md` § Severity Bands owns the
+  PKM `P1`–`P5` bands the reviewers read; `rs-review-severity` owns the code lane's
+  `S1`–`S5`, and the two are never compared or mapped. The nine dispatch specs in
+  `FACET_SPECS` are written and wired to assert `PKM_BANDS` but await recordings; the
+  retired `reviewer.md` used an unlabelled, *type-bound* S1–S4, and that record is
+  kept only for #71.
 
 **The report schema's status**, recorded rather than asserted:
 
@@ -332,14 +343,14 @@ the agents and the CLI, not the harness, but they change what a green test means
    servable via `--model` still returns that same 403 when it is the only thing in the
    agent's `model:` field. `.opencode/agents/*.md` `model:` values are declarations the
    CLI does not consult.
-3. **Permission frontmatter is not enforced on the `opencode run` path.** The ten
-   non-rs agents now use the v2 `permissions:` ordered list; a workspace copy with
+3. **Permission frontmatter is not enforced on the `opencode run` path.** The fifteen
+   non-RS agents now use the v2 `permissions:` ordered list; a workspace copy with
    `shell: allow` and the v2 list still left the agent with no shell tool. What the
    agent *says* about its own guardrails comes from the prose, not from an applied
    permission. A real subagent launch through `subagent` is untested.
-4. **The roster has 18 agent files.** The ten non-rs files audited here use the v2
-   `permissions:` list with `{action, resource, effect}`. The older v1 map
-   (`permission:`, `bash`, `task`) is history, not the current shape.
+4. **The roster has 23 agent files.** Fifteen non-RS files use the v2 `permissions:`
+   list with `{action, resource, effect}`; the other 8 are `rs-*` skill files. The
+   older v1 map (`permission:`, `bash`, `task`) is history, not the current shape.
 5. **The terminal tool is named `shell`, not `bash`.** The worker now denies `shell`;
    a deny-list written as `["bash", …]` checks a name the runtime never emits and
    silently passes. Any future deny-list must name `shell`.

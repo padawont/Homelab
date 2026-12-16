@@ -65,14 +65,14 @@ They live inside the service folder beside `overview.md`, are copied from
 starts once the file exists: on first fill the template's own placeholder diagram
 is replaced.
 
-`runesmith` decides the `status:` value; `spec-writer` is the only agent that writes
-the line, on that directive (`./.opencode/agents/runesmith.md` § Negative Constraints).
+`build` decides the `status:` value; `spec-writer` is the only agent that writes
+the line, on that directive (`./.opencode/agents/build.md` § Negative Constraints).
 The body below it remains `spec-writer`'s append-only replacement block and is never
 edited (`./.opencode/agents/spec-writer.md` § Append-Only and Diagrams).
 
 A confirmed finding on a spec is answered by `spec-writer` as a replacement block and
 never reaches `editor` (`./.opencode/REVIEW.md` § Routing); the only line that changes is
-`status:`, written by `spec-writer` on `runesmith`'s directive, and the body stays
+`status:`, written by `spec-writer` on `build`'s directive, and the body stays
 append-only.
 
 ## Frontmatter (required)

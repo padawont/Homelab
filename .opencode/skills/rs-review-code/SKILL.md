@@ -19,8 +19,9 @@ Conduct a structured code review aligned with Google Engineering Practices. Eval
 
 ## When to Invoke
 
-- rs-review-methodology chains this skill for full review types.
-- The user requests a code quality review.
+- `rs-reviewer` loads this rulebook for an `operations` or `performance` pillar
+  launch.
+- The user requests a code quality detail check.
 - A PR touches business logic, tests, or core infrastructure.
 
 Do NOT invoke when:
@@ -127,6 +128,6 @@ code_review:
 
 ## See Also
 
-- rs-review-methodology — parent orchestrator
+- rs-review-methodology — pillar-to-checklist map
 - rs-review-severity — severity classification
 - Google Engineering Practices — https://google.github.io/eng-practices/

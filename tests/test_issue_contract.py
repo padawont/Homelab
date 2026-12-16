@@ -1,4 +1,4 @@
-"""The issue contract is the shape every issue in `RunicEngines/knowledge-base` takes.
+"""The issue contract is the shape every issue in `padawont/Homelab` takes.
 
 These tests pin the parts an agent depends on: that each of the nine topics has an
 anatomy row and a skeleton, that the skeleton's title prefix and label match the row,
@@ -23,7 +23,7 @@ CONTRACT = ROOT / ".opencode" / "GITHUB-ISSUES.md"
 AGENTS = ROOT / "AGENTS.md"
 FIND_GAP_AGENT = ROOT / ".opencode" / "agents" / "find-gap.md"
 FIND_GAP_SKILL = ROOT / ".opencode" / "skills" / "find-gap-issue" / "SKILL.md"
-RUNESMITH = ROOT / ".opencode" / "agents" / "runesmith.md"
+BUILD = ROOT / ".opencode" / "agents" / "build.md"
 
 TOPICS = (
     "epic",
@@ -47,6 +47,9 @@ ALLOWED_ROOTS = (
     "05_Implementations",
     "Templates",
 )
+
+TOOLING_ROOTS = (".opencode", "tests")
+TOOLING_FILES = ("AGENTS.md", "devbox.json", "pyproject.toml")
 
 ANATOMY_ROW = re.compile(r"^\| `([a-z-]+)` \| `([^`]+)` \| `([^`]+)` \|")
 FENCE_OPEN = re.compile(r"^(`{3,})")
@@ -171,7 +174,7 @@ def issue_labels() -> set[str]:
     line = next(
         row
         for row in read(AGENTS).splitlines()
-        if row.startswith("| Labels (issue repo,")
+        if row.startswith("| Labels (this repo")
     )
     return set(re.findall(r"`([^`]+)`", line))
 
@@ -205,6 +208,33 @@ def test_skeleton_title_matches_anatomy_prefix(skeletons, anatomy):
         assert titles[0].startswith(f"# {prefix} "), (
             f"{topic}: title {titles[0]!r} does not start with {prefix!r}"
         )
+
+
+def test_skeleton_title_follows_the_block_and_precedes_every_h2(skeletons):
+    for topic in TOPICS:
+        lines = skeletons[topic].splitlines()
+        block_open = next(
+            (i for i, line in enumerate(lines) if line.strip() == "```yaml issue-spec"),
+            None,
+        )
+        assert block_open is not None, f"{topic}: missing issue-spec block"
+        block_close = next(
+            (i for i in range(block_open + 1, len(lines)) if lines[i].strip() == "```"),
+            None,
+        )
+        assert block_close is not None, f"{topic}: unclosed issue-spec block"
+        h1 = next(
+            (
+                i
+                for i, line in enumerate(lines)
+                if line.startswith("# ") and not line.startswith("## ")
+            ),
+            None,
+        )
+        assert h1 is not None, f"{topic}: missing H1"
+        assert h1 > block_close, f"{topic}: H1 must follow the issue-spec block"
+        h2s = [i for i, line in enumerate(lines) if line.startswith("## ")]
+        assert all(h1 < index for index in h2s), f"{topic}: H1 must precede every H2"
 
 
 def test_skeleton_block_carries_required_keys(skeletons):
@@ -259,15 +289,101 @@ def block_outputs(body: str) -> list[str]:
     return collected
 
 
+def block_stage(body: str) -> str:
+    line = next((row for row in body.splitlines() if row.startswith("stage:")), "")
+    return line[len("stage:") :].strip()
+
+
+def output_allowed(entry: str, stage: str) -> bool:
+    if not entry.startswith("./"):
+        return False
+    relative = entry[2:]
+    if relative in TOOLING_FILES:
+        return stage == "tooling"
+    root = relative.split("/")[0]
+    if root.startswith("{"):
+        return True
+    if root in ALLOWED_ROOTS:
+        return True
+    return stage == "tooling" and root in TOOLING_ROOTS
+
+
+def check_output_stays_inside_repo(label: str, entry: str, stage: str) -> None:
+    assert entry.startswith("./"), f"{label}: output {entry!r} is not ./ rooted"
+    relative = entry[2:]
+    root = relative.split("/")[0]
+    if root.startswith("{"):
+        return
+    assert output_allowed(entry, stage), f"{label}: output {entry!r} outside this repo"
+    if relative in TOOLING_FILES:
+        assert (ROOT / relative).is_file(), f"{label}: file {relative} does not exist"
+    else:
+        roots = ALLOWED_ROOTS + (TOOLING_ROOTS if stage == "tooling" else ())
+        assert root in roots, f"{label}: output {entry!r} outside this repo"
+        assert (ROOT / root).is_dir(), f"{label}: root {root} does not exist"
+
+
 def test_every_output_stays_inside_this_repo(skeletons):
     for topic in TOPICS:
+        stage = block_stage(skeletons[topic])
         for entry in block_outputs(skeletons[topic]):
-            assert entry.startswith("./"), f"{topic}: output {entry!r} is not ./ rooted"
-            root = entry[2:].split("/")[0]
-            if root.startswith("{"):
-                continue
-            assert root in ALLOWED_ROOTS, f"{topic}: output {entry!r} outside this repo"
-            assert (ROOT / root).is_dir(), f"{topic}: root {root} does not exist"
+            check_output_stays_inside_repo(topic, entry, stage)
+
+
+def test_tooling_stage_outputs_under_tooling_roots_stay_inside_repo():
+    skeleton = "\n".join(
+        [
+            "stage: tooling",
+            "outputs:",
+            "  - ./.opencode/agents/build.md",
+            "  - ./tests/test_issue_contract.py",
+        ]
+    )
+    stage = block_stage(skeleton)
+    assert stage == "tooling"
+    outputs = block_outputs(skeleton)
+    assert outputs, "stage: tooling fixture has no outputs"
+    for entry in outputs:
+        check_output_stays_inside_repo("tooling", entry, stage)
+
+
+def test_tooling_stage_and_outputs_follow_the_contract_extension(contract: str):
+    stage_row = next(
+        line for line in contract.splitlines() if line.startswith("| `stage` |")
+    )
+    stages = set(re.findall(r"`([a-z-]+)`", stage_row))
+    assert "tooling" in stages, "contract must accept `tooling` as a legal stage value"
+
+    outputs_row = next(
+        line for line in contract.splitlines() if line.startswith("| `outputs` |")
+    )
+    for root in TOOLING_ROOTS:
+        assert f"`{root}/`" in outputs_row, f"contract outputs row lacks tooling root {root}/"
+    for filename in TOOLING_FILES:
+        assert f"`{filename}`" in outputs_row, f"contract outputs row lacks tooling file {filename}"
+
+    valid_tooling_outputs = (
+        "./.opencode/agents/build.md",
+        "./tests/test_issue_contract.py",
+        "./AGENTS.md",
+        "./devbox.json",
+        "./pyproject.toml",
+        "./02_Knowledge/technologies/example/overview.md",
+    )
+    for entry in valid_tooling_outputs:
+        assert output_allowed(entry, "tooling"), f"valid tooling output rejected: {entry}"
+
+    for entry in (
+        "./.opencode/agents/build.md",
+        "./tests/test_issue_contract.py",
+        "./AGENTS.md",
+        "./devbox.json",
+        "./pyproject.toml",
+    ):
+        assert not output_allowed(entry, "knowledge"), (
+            f"tooling output {entry} allowed outside stage: tooling"
+        )
+    assert not output_allowed("./06_Archive/retired.md", "tooling")
 
 
 def test_skeleton_labels_exist_in_agents_md(skeletons, issue_labels):
@@ -325,7 +441,7 @@ def test_find_gap_skill_exists_and_defers_launching_to_the_hub():
     head = frontmatter(skill)
     assert re.search(r"^name: find-gap-issue$", head, re.MULTILINE)
     assert "effect: allow" not in head, "the skill must not grant itself a launch"
-    assert "runesmith" in skill, "the skill must name the hub as the launcher"
+    assert "build" in skill, "the skill must name the hub as the launcher"
     assert "before an issue is filed" in skill
 
 
@@ -352,10 +468,10 @@ def test_write_protocol_runs_the_gap_gate_before_filing(contract: str):
     assert "find-gap-issue" in steps[gate]
 
 
-def test_runesmith_may_comment_but_not_edit_or_close_an_issue():
-    head = frontmatter(read(RUNESMITH))
+def test_build_may_comment_but_not_edit_or_close_an_issue():
+    head = frontmatter(read(BUILD))
     assert re.search(
         r"action: shell,\s+resource: 'gh issue comment \*',\s+effect: allow", head
-    ), "runesmith.md does not grant `gh issue comment *`"
+    ), "build.md does not grant `gh issue comment *`"
     assert "gh issue edit" not in head
     assert "gh issue close" not in head

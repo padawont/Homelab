@@ -4,17 +4,17 @@ description: >
   Entry-point skill for ONE GitHub issue and ONE pipeline stage. Lays
   groundwork only: audits the current stage, checks its GitHub sub-issue,
   assembles the plan inline in the main chat with a big-chunk section,
-  emits the full plan to RuneSmith, then STOPS. Never writes stage content,
+  emits the full plan to build, then STOPS. Never writes stage content,
   never auto-chains, never plans downstream stages. Use when starting (or
   re-entering) a single issue's next stage before any content exists.
 ---
 
 # foundation
 
-Read-only groundwork layer executed by RuneSmith. Sets up ONE stage of ONE
+Read-only groundwork layer executed by build. Sets up ONE stage of ONE
 issue so `research` can consume the plan passed in chat.
 
-> Agent handoff model: RuneSmith dispatches this skill as the hub — see
+> Agent handoff model: build dispatches this skill as the hub — see
 > `./.opencode/WORKFLOW.md`.
 
 ## When to use
@@ -59,17 +59,18 @@ issue so `research` can consume the plan passed in chat.
      implementation: stop after foundation).
    - batch note: the planned file set is written as a Flow D batch —
      `worker` fan-out (one per file) — executed by `implement`. The same files
-     are then reviewed and fixed as a second Flow D pass — five reviewer facets
-     + hub merge → `editor` — executed by `loop-validation` (or by `dry-audit`
-     first, for duplication). `implement` does not review; foundation itself
-     stays read-only and never fans out.
+     are then reviewed and fixed as a second Flow D pass — the reviewer panel
+     (five integrity facets, plus four WAF pillars on `03`/`04`/`05`) → hub
+     merge → one `editor` per issue — executed by `loop-validation` (or by
+     `dry-audit` first, for duplication). `implement` does not review;
+     foundation itself stays read-only and never fans out.
    - one row in the top-of-file execution table (Sx | topic | skills chain).
    - downstream stages as `follow-up` lines only.
-7. Emit the FULL plan to RuneSmith in the main chat and STOP. Report as
+7. Emit the FULL plan to build in the main chat and STOP. Report as
    structured YAML (stage, file list, candidate sources, next skill to
-   load) — since nothing persists it, RuneSmith must relay the plan
+   load) — since nothing persists it, build must relay the plan
    verbatim to research and implement. Do NOT load research or implement
-   yourself — RuneSmith decides and drives.
+   yourself — build decides and drives.
 
 > [!IMPORTANT]
 > Never create GitHub issues yourself. If the stage lacks one, the pipeline
@@ -78,11 +79,11 @@ issue so `research` can consume the plan passed in chat.
 > [!NOTE]
 > The plan in the main chat is the hand-off contract: foundation assembles
 > the big chunk, `research` verifies sources per file and `implement` writes
-> the files. All chaining is done by RuneSmith, never by this skill.
+> the files. All chaining is done by build, never by this skill.
 
 ## Guardrails
 
-- Do NOT load or chain research or implement — RuneSmith drives.
+- Do NOT load or chain research or implement — build drives.
 - Do NOT load rs-* skills.
 - Do NOT edit or write ANY file. Allowed: read, glob, grep, todowrite,
   question.

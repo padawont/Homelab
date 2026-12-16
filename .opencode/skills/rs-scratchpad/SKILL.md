@@ -52,7 +52,7 @@ Do NOT invoke when:
    Do not pre-create `specs/`, `reports/`, `logs/`, `cache/`, `stages/` or
    `prs/`: an agent that needs one creates it when it writes there, and the
    orchestrator's write grant covers `.runesmith/*/pipeline/` only
-   (`./.opencode/agents/runesmith.md` § Negative Constraints).
+   (`./.opencode/agents/build.md` § Negative Constraints).
 7. Canonicalize the session path with `Path(path).resolve()` before writing to `.opencode/.runesmith-active`.
 8. Return the session path, list of created subdirectories, and success status.
 9. Handle `mkdir` failure by returning an error message with the failed path.
@@ -85,7 +85,7 @@ Error: Failed to create session directory .runesmith/2026-07-11-feat_my-feature/
 ### clear — Destroy the active session scratchpad
 
 **Human-run.** No roster agent holds a delete grant under `.runesmith/`:
-`runesmith` never deletes (`./.opencode/agents/runesmith.md` § Negative
+`build` never deletes (`./.opencode/agents/build.md` § Negative
 Constraints) and `editor`'s deletion is limited to `./01*`–`./05*`
 (`./.opencode/agents/editor.md` § Negative Constraints). An orchestrator that
 reaches this command stops and asks the human to run it.

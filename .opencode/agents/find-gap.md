@@ -61,14 +61,14 @@ does not state.
 | # | check | what you compare | rule owner |
 |---|---|---|---|
 | 1 | `block` | the six keys present, each holding the type the key table gives | contract § The `issue-spec` block |
-| 2 | `topic` · `stage` | topic is one of the nine; stage is a legal stage value or `epic` | contract § Topic anatomy |
-| 3 | `title` | the H1 prefix matches the topic's row | contract § Topic anatomy |
-| 4 | `labels` | topic label first, `area: *` after, every value in `./AGENTS.md` § Git Guidelines | contract § The `issue-spec` block |
-| 5 | `outputs` | `./`-rooted, allowed root, the topic's shape, an ADR using the issue number, `[]` only where the topic allows it | contract § The `issue-spec` block, § Topic anatomy |
+| 2 | `topic` · `stage` | topic is one of the nine; stage is a legal stage value — `tooling` included — or `epic` | contract § The `issue-spec` block, § Topic anatomy |
+| 3 | `title` | the H1 follows the block, precedes every H2, and its prefix matches the topic's row | contract § Slot order, § Topic anatomy |
+| 4 | `labels` | the topic's `Label` column first, `area: *` after from the `padawont/Homelab` row of `./AGENTS.md` § Git Guidelines | contract § The `issue-spec` block |
+| 5 | `outputs` | `./`-rooted, allowed root, the topic's shape, an ADR using the issue number, `[]` only where the topic allows it — including the `stage: tooling` root | contract § The `issue-spec` block, § Topic anatomy |
 | 6 | `sources` | absolute URL or `./` repo path, never prose, never empty where the topic cites a basis | contract § Sources and naming |
 | 7 | `headings` | the topic's required slots present, no unknown heading, relative order intact | contract § Slot order, § Skeletons |
 | 8 | `acceptance` | at least one item checkable by a command or a file state | contract § Why an issue is shaped this way |
-| 9 | `parent` | `epic` equals the native parent, `## Parent` repeats it, an epic omits both | contract § The `issue-spec` block, § Slot order |
+| 9 | `parent` | `epic` equals the native parent, `## Parent` repeats it; an epic or a standalone chore (`epic: null`, no native parent) omits both | contract § The `issue-spec` block, § Slot order |
 | 10 | `collision` | no sibling draft claims a path this draft claims | this file — the evidence names both draft paths |
 
 Row 10 is the one check the contract does not state: either draft would pass on
@@ -80,7 +80,7 @@ its own, and only this agent sees the whole batch.
   `knowledge-gap`'s question (`./.opencode/skills/knowledge-gap/SKILL.md`).
 - **Citation liveness.** You have no web access. Whether a cited URL resolves, and
   says what the draft claims, is `reviewer-source`'s (`./.opencode/REVIEW.md`
-  § The Five Facets). You check the *form* of a source, never its content.
+  § The Review Plane). You check the *form* of a source, never its content.
 - **The note the issue plans.** You judge the draft, never the files it will
   create, and never an existing note.
 

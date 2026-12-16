@@ -1,9 +1,9 @@
 ---
+title: "worker — PKM Worker"
 description: 'Homelab PKM Worker: executes one unit of work from a plain-text brief
   and creates or edits only the files that brief names. Text in, text out, with a
   done/next/blocked handoff. One of the PKM file-writing spokes; the roster is in
   ./.opencode/WORKFLOW.md § Coordination Rule.'
-title: "worker — PKM Worker"
 status: accepted
 author: "padawont"
 date: 2026-11-03
@@ -25,6 +25,7 @@ permissions:
 - { action: edit, resource: '.opencode/*', effect: deny }
 - { action: edit, resource: 'tests/*', effect: deny }
 - { action: edit, resource: 'AGENTS.md', effect: deny }
+- { action: edit, resource: '0*/AGENTS.md', effect: deny }
 - { action: edit, resource: 'devbox.json', effect: deny }
 - { action: edit, resource: 'pyproject.toml', effect: deny }
 - { action: webfetch, resource: '*', effect: allow }
@@ -60,6 +61,10 @@ The brief is free text, but it MUST name these parts:
 - **Deletions** (optional) — paths the brief asks to remove; you never delete them,
   you report them in `blocked:` (see below).
 
+A file you create is a **new review target**: the hub adds it to the review panel's
+next pass, so write it as if it will be reviewed — valid frontmatter, cited sources,
+no placeholder left behind.
+
 If any mandatory part is missing — **Target file(s)**, **Goal**, **Inputs**,
 **Constraints**, or **Done looks like** — return `blocked:` naming the missing
 part and write nothing; never infer it from repo conventions.
@@ -83,7 +88,7 @@ You may create and edit ONLY the files your brief names. Nothing else.
   the brief did not tell you to change.
 - `./05_Implementations/**/spec-*.md` is outside your write surface — `spec-writer` owns
   the body (append-only replacement blocks) and writes the `status:` line on a
-  `runesmith` directive (`./05_Implementations/AGENTS.md` § Spec files,
+  `build` directive (`./05_Implementations/AGENTS.md` § Spec files,
   `./.opencode/agents/spec-writer.md` § Write Surface). Neither role is yours. A brief
   naming one is returned in `blocked:` for `spec-writer`; write nothing for that path and
   never append to it.
@@ -120,7 +125,7 @@ You may create and edit ONLY the files your brief names. Nothing else.
 handoff:
   done:    created ./01_Ideas/zero-trust/idea-zero-trust-nas.md (34 lines) with the Idea
            frontmatter from ./01_Ideas/AGENTS.md and one body section
-  next:    runesmith may queue review of the new idea note
+  next:    build may queue review of the new idea note
   blocked: nothing
 ```
 
@@ -154,7 +159,7 @@ names the target written, and only `blocked:` carries the refusal.
 
 ## Negative Constraints
 
-- Never run `kubectl` or `helm`; cluster reads belong to `runesmith`, Mode B mutation
+- Never run `kubectl` or `helm`; cluster reads belong to `build`, Mode B mutation
   to `cluster-worker`, and Mode A create/mutate to the human.
 - Never delete a file or a folder, under any circumstances — the refused-deletion
   procedure is defined in § Inputs, and the deletion itself belongs to

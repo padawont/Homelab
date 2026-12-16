@@ -1,8 +1,10 @@
 # cluster-worker — command whitelist contract
 
 Owned here so `./.opencode/agents/cluster-worker.md` stays inside the 250-line agent
-cap. The agent's `permissions` block is the enforcement; this file is the contract it
-enforces and the rule the executor plans against.
+cap. The agent's `permissions` block is where the limit is declared; this file is the
+contract it states and the rule the executor plans against. Whether the block is
+applied depends on the launch path — that caveat is owned by
+`./.opencode/WORKFLOW.md` § Coordination Rule.
 
 ## Ten verbs
 
@@ -20,26 +22,31 @@ enforces and the rule the executor plans against.
 | `helm list` | list releases |
 
 `helm show` is explicitly excluded from Mode B: it fetches chart metadata and has no
-plan-execution value. Read-only discovery is `runesmith`'s; anything that mutates is
+plan-execution value. Read-only discovery is `build`'s; anything that mutates is
 the human's, before the plan is committed.
 
-## Three forms
+## One invocation form
 
-Every verb is whitelisted in three forms and all three are valid:
-
-- the bare local form — `kubectl get …` / `helm status …`;
-- the explicit-config form — `KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get …`;
-- the pinned `sshpass` transport form below.
+Every verb has exactly one granted form: the pinned `sshpass` transport line in
+§ Transport below. The bare local form — `kubectl get …` / `helm status …` — and the
+local explicit-config form — `KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get …` —
+are not granted. The node is remote: run from the hub host, either local form queries
+that host's kubeconfig, which is either absent or a different cluster, so a "verify"
+run could report on the wrong machine.
 
 The granted skills also accept `sudo k3s kubectl` for the root path, but `sudo` is
-denied in the agent, so that third form is not yours to run.
+denied in the agent, so that form is not yours to run either.
 
 ## Prefix matching, not a grammar
 
-The permission matcher is a prefix glob. The verb must come **immediately** after
-`kubectl` or `helm` — `kubectl -n cv-sender get` is denied while
-`kubectl get -n cv-sender` is allowed. Flags are permitted only as far as they stay
-inside the verb above (e.g. `kubectl get pods -n cv-sender -o yaml`); anything that
+The permission matcher is a prefix glob, and this ordering rule applies inside the
+pinned `sshpass` transport line of § Transport: once the transport prefix and its
+`KUBECONFIG=/etc/rancher/k3s/k3s.yaml` argument are in place, the verb must come
+**immediately** after `kubectl` or `helm` — `<transport> kubectl -n cv-sender get`
+is denied while `<transport> kubectl get -n cv-sender` is allowed. A bare local form
+— `kubectl -n cv-sender get` or `kubectl get -n cv-sender` — is not granted at all
+(§ One invocation form). Flags are permitted only as far as they stay inside the
+verb above (e.g. `<transport> kubectl get pods -n cv-sender -o yaml`); anything that
 changes the verb is out of scope. Anything appended that is not a verb flag —
 redirection, a command separator, a quoted second command, or a
 kubeconfig/context/server override — is denied by the hardening rules that follow

@@ -1,6 +1,6 @@
 ---
 title: "Alternative: SFTPGo"
-status: draft
+status: accepted
 author: "padawont"
 date: 2026-11-10
 tags: [sftpgo, sftp, file-management, self-hosted, research]

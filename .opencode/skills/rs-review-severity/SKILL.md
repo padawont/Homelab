@@ -15,12 +15,12 @@ metadata:
 
 ## Purpose
 
-Provide a deterministic S1–S5 severity classification system for code review findings. Defines 5 severity levels with clear definitions, merge-blocking semantics, and tiebreaker rules for ambiguous cases. Designed to be chained by rs-review-methodology and all domain review skills.
+Provide a deterministic S1–S5 severity classification system for code review findings. Defines 5 severity levels with clear definitions, merge-blocking semantics, and tiebreaker rules for ambiguous cases. Each pillar reviewer loads it to classify its one issue.
 
 ## When to Invoke
 
 - A review finding needs severity classification.
-- rs-review-methodology chains this skill during report generation.
+- `rs-reviewer` loads this during its one-issue classification.
 - The user explicitly asks for severity classification of a finding.
 
 Do NOT invoke when:
@@ -38,7 +38,7 @@ Do NOT invoke when:
 | S4    | Minor    | No             | Style violation, naming nit, comment typo, formatting                   |
 | S5    | Nitpick  | No             | Suggestion, preference, future improvement, non-blocking                |
 
-These are **code-lane** bands. The PKM roster uses a different S1–S5 scale
+These are **code-lane** bands. The PKM roster uses a different P1–P5 scale
 (`./.opencode/REVIEW.md` § Severity Bands) — same letters, unrelated definitions;
 never compare or map them. The banded shape follows
 https://www.tiobe.com/knowledge/article/severity-levels/, which argues for
@@ -65,7 +65,8 @@ When a finding matches criteria for multiple levels:
 
 ### 1. Receive finding context
 
-Accept finding details: file, line, description, code snippet, step from the 7-step methodology checklist.
+Accept finding details: file, line, description, code snippet, and the pillar the
+reviewer was launched with.
 
 ### 2. Apply Rules 1–5
 
@@ -108,7 +109,7 @@ None. This is a leaf classification skill.
 
 ## See Also
 
-- rs-review-methodology — parent orchestrator
-- rs-review-security — security domain findings
-- rs-review-code — code quality findings
-- rs-review-architecture — architecture findings
+- rs-review-methodology — pillar-to-checklist map
+- rs-review-security — security domain detail
+- rs-review-code — code quality detail
+- rs-review-architecture — WAF pillar definitions

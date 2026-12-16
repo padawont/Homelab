@@ -17,7 +17,7 @@ order over SSH, then report the results in chat.
 
 ## Who runs this
 
-This skill runs in `runesmith`, which has a read-only shell allowlist and never
+This skill runs in `build`, which has a read-only shell allowlist and never
 runs `sudo`. On the node, use the `runic` kubeconfig form
 (`KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl ...`). Granted are
 `kubectl get`, `describe`, `logs`, `rollout status`, `version`, `cluster-info`
@@ -27,7 +27,7 @@ and `top`, plus `helm status`/`history`/`list`/`show`. Everything host-level —
 as a copy-paste block for the human (Step 1).
 `cluster-worker` may run only the `kubectl get`/`describe`/`logs` and
 `helm status`/`history` subset its whitelist permits, with the same restriction.
-`spec-writer` cannot run this skill; `runesmith` supplies the facts in the brief
+`spec-writer` cannot run this skill; `build` supplies the facts in the brief
 instead.
 
 ## Connection (via login-server skill)

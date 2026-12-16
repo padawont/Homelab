@@ -6,7 +6,7 @@ description: >
   upgrade, or update a service, container, or helm chart on the cluster.
   Finds the service's Implementation overview.md and follows its documented
   deployment steps. Creating/mutating steps are human-run following the doc;
-  runesmith does not hold those verbs. cluster-worker may run only the
+  build does not hold those verbs. cluster-worker may run only the
   whitelisted verify, rollback and restart subset.
 ---
 
@@ -23,7 +23,7 @@ Run the steps in order.
 
 - **Two separate execution modes**:
   - **Mode A — create/mutate**: the human, following this doc, runs discovery,
-    manifest generation, `helm install`/`upgrade` and `kubectl apply`. `runesmith`
+    manifest generation, `helm install`/`upgrade` and `kubectl apply`. `build`
     does not hold these verbs. They are outside `cluster-worker`'s whitelist, so it
     never runs them.
   - **Mode B — verify/rollback/restart**: `cluster-worker`, only from a
@@ -37,23 +37,23 @@ Run the steps in order.
 - **Follow the Implementation doc**: deployment MUST follow the steps in the
   service's `05_Implementations/node-main/{service}/overview.md`. Do not
   improvise the procedure.
-- **Target confirmation**: `runesmith` always confirms the target cluster and
+- **Target confirmation**: `build` always confirms the target cluster and
   the service name with the user before the plan is committed. The only
   documented target is node-main k3s.
 - **Read-only before deploy**: discovery and checks use inspection commands
   only (`kubectl get/describe/logs`, `helm list`, `helm show values`). Nothing
   mutates cluster state until the human has confirmed the deploy plan and
-  committed it; `runesmith` may put the question, but it does not run the change.
+  committed it; `build` may put the question, but it does not run the change.
 - **No secrets in the repo**: never hardcode passwords, tokens, or keys. Pull
   from env vars or existing Secrets. Never write secrets to a file or commit
   them.
 - **Destructive ops need confirmation**: any `delete`, `uninstall`, namespace
   removal, PVC deletion, or data-destroying action requires explicit user
-  confirmation obtained by `runesmith` before the plan is committed.
+  confirmation obtained by `build` before the plan is committed.
 - **Rollback documented**: every deploy must have a corresponding
   `rollback.md` entry (created/updated in the PKM step below).
 - **When in doubt whether a command mutates state, do not run it** —
-  `runesmith` asks the user, before the plan is committed.
+  `build` asks the user, before the plan is committed.
 
 ## Connection (via login-server skill)
 
@@ -69,7 +69,7 @@ Run the steps in order.
 
 ### Step 1 — Find the service's Implementation doc
 
-- `runesmith` confirms the service name with the user.
+- `build` confirms the service name with the user.
 - Check `05_Implementations/node-main/` for a folder matching the service.
 - Read its `overview.md` (deployment steps) and `rollback.md` (revert steps).
 - If no Implementation folder exists, STOP and tell the user — do not
@@ -77,18 +77,18 @@ Run the steps in order.
 
 ### Step 2 — Pre-deploy checks (read-only)
 
-- `runesmith` confirms the cluster and service with the user.
+- `build` confirms the cluster and service with the user.
 - Run the pre-deploy checks listed in the service's `overview.md` (node Ready,
   namespace present, existing chart/manifests, secrets/values sourcing).
 - Present the plan to the user: target, service, namespace, method (Helm vs
-  manifests), and version. `runesmith` gets confirmation before committing the
+  manifests), and version. `build` gets confirmation before committing the
   plan.
 
 ### Step 3 — Deploy (follow the Implementation doc)
 
 - The human executes exactly the deployment steps from the service's `overview.md`
   (Helm install/upgrade or kubectl apply, with the documented versions);
-  `runesmith` does not run them.
+  `build` does not run them.
 - Do not use `latest`; use the versions pinned in the doc.
 - If the doc references a chart or manifests file, use those exact sources.
 
@@ -128,7 +128,7 @@ same plan with `false` to execute.
 - `cluster-worker` is limited to the whitelisted revert verbs
   (`kubectl rollout undo` / `helm rollback`) plus read-only inspection; it
   pre-flights the target first and refuses the whole plan if any step falls
-  outside its whitelist. `runesmith` is the only agent that asks the human: a
+  outside its whitelist. `build` is the only agent that asks the human: a
   `cluster-worker` that needs a decision returns a refusal with
   `escalate_to: "runesmith"`. A whitelisted step that runs and fails is a
   `failed` payload, not a refusal: `state_after` reports what ran, the chain
@@ -153,10 +153,10 @@ After a successful verified deploy, update the implementation records under
 
 ## Rules
 
-- `runesmith` always confirms the target and service before deploying.
+- `build` always confirms the target and service before deploying.
 - NEVER improvise a deployment procedure — follow the Implementation doc.
 - Never hardcode or commit secrets.
-- No destructive action without explicit user confirmation by `runesmith`.
+- No destructive action without explicit user confirmation by `build`.
 - **Rollback goes through `cluster-worker`** — never run `helm rollback` or
   `kubectl rollout undo` directly.
 - Document every deploy in the PKM (overview + rollback).

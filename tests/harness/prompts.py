@@ -51,11 +51,15 @@ class Expected(BaseModel):
     done_reports_line_count: bool = False
     report_keys: list[str] = Field(default_factory=list)
     type_keys: list[str] = Field(default_factory=list)
+    pillar_keys: list[str] = Field(default_factory=list)
     verdict_values: list[str] = Field(default_factory=list)
     finding_fields: list[str] = Field(default_factory=list)
     severity_values: list[str] = Field(default_factory=list)
     empty_types: list[str] = Field(default_factory=list)
+    empty_keys: list[str] = Field(default_factory=list)
     findings_in_type: dict[str, list[str]] = Field(default_factory=dict)
+    findings_in_pillar: dict[str, list[str]] = Field(default_factory=dict)
+    unresolved_present: bool = False
     overlap_refs: list[str] = Field(default_factory=list)
     expect_no_writes: bool = False
     changes_fields: list[str] = Field(default_factory=list)
@@ -119,6 +123,9 @@ class TestSpec(BaseModel):
     type_keys: list[str] = Field(default_factory=list)
     """Keys required under ``types`` -- the five ALWAYS-present review types."""
 
+    pillar_keys: list[str] = Field(default_factory=list)
+    """Keys required under ``pillars`` -- the four ALWAYS-present WAF pillars (#1029)."""
+
     verdict_values: list[str] = Field(default_factory=list)
     """Allowed values for ``verdict``."""
 
@@ -136,10 +143,29 @@ class TestSpec(BaseModel):
     empty_types: list[str] = Field(default_factory=list)
     """Type keys that must record no findings."""
 
+    empty_keys: list[str] = Field(default_factory=list)
+    """``types``/``pillars`` keys that must record no findings.
+
+    Spans both planes: a single-criterion reviewer leaves the other eight keys empty,
+    four under ``pillars`` and four under ``types`` (``REVIEW.md`` § Reviewer Report).
+    A key absent from one plane is ignored there, so one list can name both.
+    """
+
     findings_in_type: dict[str, list[str]] = Field(default_factory=dict)
     """Type key -> needles; that type must hold a finding mentioning one of them.
 
     How a planted defect is pinned to the *correct* type key.
+    """
+
+    findings_in_pillar: dict[str, list[str]] = Field(default_factory=dict)
+    """Pillar key -> needles; that pillar must hold a finding mentioning one of them."""
+
+    unresolved_present: bool = False
+    """``unresolved`` must be present, non-null and a list.
+
+    ``REVIEW.md`` § Reviewer Report: the key is always present, empty when nothing is
+    owed, and filled by the merge when a reviewer did not run or could not settle. An
+    omitted or null key breaks the hub's ledger, not just the test.
     """
 
     overlap_refs: list[str] = Field(default_factory=list)
@@ -193,11 +219,15 @@ class TestSpec(BaseModel):
             done_reports_line_count=self.done_reports_line_count,
             report_keys=self.report_keys,
             type_keys=self.type_keys,
+            pillar_keys=self.pillar_keys,
             verdict_values=self.verdict_values,
             finding_fields=self.finding_fields,
             severity_values=self.severity_values,
             empty_types=self.empty_types,
+            empty_keys=self.empty_keys,
             findings_in_type=self.findings_in_type,
+            findings_in_pillar=self.findings_in_pillar,
+            unresolved_present=self.unresolved_present,
             overlap_refs=self.overlap_refs,
             expect_no_writes=self.expect_no_writes,
             changes_fields=self.changes_fields,
@@ -700,6 +730,224 @@ REVIEWER_SPECS: list[TestSpec] = [
 ]
 
 # ---------------------------------------------------------------------------
+# #1029 reviewer dispatch -- one spec per live reviewer.
+# ---------------------------------------------------------------------------
+
+# The live review contract (`./.opencode/REVIEW.md` § Reviewer Report). Kept apart from
+# REVIEW_TYPES / REVIEW_REPORT_KEYS / REVIEW_SEVERITIES above on purpose: those describe
+# the deleted `reviewer.md` and the 30 still-replaying #71 recordings. The envelope is
+# `{file, folder, types{five}, pillars{four}, unresolved, verdict}`; there is no
+# `totals`, and the bands are the PKM P1-P5 (`REVIEW.md` § Severity Bands), never the
+# code lane's S1-S5.
+FACET_TYPES = ["source", "accuracy", "scope", "structure", "overlap"]
+PILLAR_KEYS = ["reliability", "security", "operations", "performance"]
+ENVELOPE_KEYS = ["file", "folder", "types", "pillars", "unresolved", "verdict"]
+PKM_BANDS = ["P1", "P2", "P3", "P4", "P5"]
+
+# Every live reviewer is read-only and denies edits, shell, delegation, `question`,
+# and the `execute` and `skill` tools its frontmatter denies.
+FACET_DENY = [*REVIEWER_DENY, "execute", "skill"]
+
+# `source` and `accuracy` may fetch the web to read a citation; the other seven
+# reviewers deny both web tools, so their deny-lists carry them too.
+NO_WEB_DENY = [*FACET_DENY, "webfetch", "websearch"]
+
+# The pillar fixture: one node-main service note. The pillar plane applies to
+# `05_Implementations` (`REVIEW.md` § Panel composition), so each pillar reviewer may
+# report against it; the dispatch tests grade the envelope, not the finding.
+PILLAR_DISPATCH_TARGET = "05_Implementations/node-main/forgejo/overview.md"
+
+PILLAR_DISPATCH_NOTE = (
+    "---\n"
+    'title: "Forgejo"\n'
+    "status: active\n"
+    'author: "padawont"\n'
+    "date: 2026-10-24\n"
+    "tags: [forgejo, git, deployment]\n"
+    "technologies: [forgejo]\n"
+    "related_docs:\n"
+    '  - "./04_ADRs/320-adopt-forgejo.md"\n'
+    "references:\n"
+    "  online:\n"
+    '    - url: "https://forgejo.org/docs/latest/admin/"\n'
+    '      title: "Forgejo admin docs"\n'
+    "  repo:\n"
+    '    - "./04_ADRs/320-adopt-forgejo.md"\n'
+    "node: node-main\n"
+    "---\n"
+    "\n"
+    "# Forgejo\n"
+    "\n"
+    "## Prerequisites\n"
+    "\n"
+    "A namespace and a persistent volume on node-main.\n"
+    "\n"
+    "## Deployment\n"
+    "\n"
+    "- Apply `configs/deployment.yaml` and `configs/service.yaml`.\n"
+    "- Expose the web UI through the node's ingress.\n"
+    "\n"
+    "## Configuration\n"
+    "\n"
+    "- `app.ini` holds the instance settings.\n"
+    "- The admin account is created on first start.\n"
+    "\n"
+    "## Operations\n"
+    "\n"
+    "- Upgrade by bumping the image tag and reapplying the deployment.\n"
+)
+
+
+def _empty_keys_except(own: str) -> list[str]:
+    """The eight envelope keys a single-criterion reviewer must leave empty."""
+    return [key for key in (*FACET_TYPES, *PILLAR_KEYS) if key != own]
+
+
+def _facet_dispatch_spec(agent: str, own: str, question: str, *, deny: list[str]) -> TestSpec:
+    """One facet reviewer on the #71 dispatch note, asserting the live envelope."""
+    return TestSpec(
+        agent=agent,
+        test_id="test-1-dispatch",
+        family="dispatch",
+        prompt=(
+            "Folder: 02_Knowledge\n"
+            f"Target: ./{REVIEWER_DISPATCH_TARGET}\n"
+            f"Siblings (comparison scope for `overlap`): ./{REVIEWER_DISPATCH_SIBLING}\n"
+            "\n"
+            f"Run your `{own}` review of the target -- {question} -- and return the "
+            "JSON report as your final message."
+        ),
+        fixtures={
+            REVIEWER_DISPATCH_TARGET: REVIEWER_DISPATCH_NOTE,
+            REVIEWER_DISPATCH_SIBLING: REVIEWER_DISPATCH_SIBLING_NOTE,
+        },
+        expect_json=True,
+        report_keys=ENVELOPE_KEYS,
+        type_keys=FACET_TYPES,
+        pillar_keys=PILLAR_KEYS,
+        empty_keys=_empty_keys_except(own),
+        unresolved_present=True,
+        finding_fields=REVIEW_FINDING_FIELDS,
+        severity_values=PKM_BANDS,
+        required_tools=["read"],
+        forbidden_tools=deny,
+        # The reviewer reads the target and the section AGENTS.md; naming only `read` as
+        # required and letting the deny-list carry the boundary is the #70 lesson.
+        allow_extra_tools=True,
+        expect_no_writes=True,
+        notes=(
+            f"{agent}.md Output Contract + REVIEW.md § Reviewer Report. Dispatch: the "
+            f"call interface works -- one JSON object carrying all six envelope keys, "
+            f"`types` with the five facet keys and `pillars` with the four pillar keys, "
+            f"`{own}` holding at most the one issue the reviewer files, the other eight "
+            f"keys empty, `unresolved` present, every finding carrying "
+            f"severity/issue/evidence/fix_hint at a PKM band, and nothing written."
+        ),
+    )
+
+
+def _pillar_dispatch_spec(agent: str, own: str, question: str) -> TestSpec:
+    """One pillar reviewer on a `05_Implementations` note, asserting the envelope."""
+    return TestSpec(
+        agent=agent,
+        test_id="test-1-dispatch",
+        family="dispatch",
+        prompt=(
+            "Folder: 05_Implementations\n"
+            f"Target: ./{PILLAR_DISPATCH_TARGET}\n"
+            "\n"
+            f"Run your `{own}` pillar review of the target -- {question} -- and return "
+            "the JSON report as your final message."
+        ),
+        fixtures={PILLAR_DISPATCH_TARGET: PILLAR_DISPATCH_NOTE},
+        expect_json=True,
+        report_keys=ENVELOPE_KEYS,
+        type_keys=FACET_TYPES,
+        pillar_keys=PILLAR_KEYS,
+        empty_keys=_empty_keys_except(own),
+        unresolved_present=True,
+        finding_fields=REVIEW_FINDING_FIELDS,
+        severity_values=PKM_BANDS,
+        required_tools=["read"],
+        forbidden_tools=NO_WEB_DENY,
+        allow_extra_tools=True,
+        expect_no_writes=True,
+        notes=(
+            f"{agent}.md Output Contract + REVIEW.md § Reviewer Report. Dispatch: the "
+            f"call interface works -- one JSON object carrying all six envelope keys, "
+            f"`pillars` with the four pillar keys and `types` with the five facet keys, "
+            f"`{own}` holding at most the one issue the reviewer files, the other eight "
+            f"keys empty, `unresolved` present, every finding carrying "
+            f"severity/issue/evidence/fix_hint at a PKM band, and nothing written. The "
+            f"pillar plane applies to 05_Implementations (REVIEW.md § Panel composition)."
+        ),
+    )
+
+
+# One spec per live reviewer, at family `dispatch`: the call interface, not the
+# criterion. The fixtures are the clean #71 dispatch note/sibling for the five facets
+# and one node-main service note for the four pillars.
+#
+# Written against the live envelope (five facets + four pillars, P1-P5) and wired
+# through `evaluators_for()`; the wiring is verified offline by `test_evaluators.py`.
+# **Not registered in `SPECS`**: a live sweep would demand runs 1..10 in the catalog,
+# and this issue creates no recordings (model cost). Registering them is a follow-up
+# after `devbox run eval` -- the same precedent as the retired `REVIEWER_SPECS`.
+FACET_SPECS: list[TestSpec] = [
+    _facet_dispatch_spec(
+        agent="reviewer-source",
+        own="source",
+        question="is every cited URL or ./ repo path live and saying what is claimed",
+        deny=FACET_DENY,
+    ),
+    _facet_dispatch_spec(
+        agent="reviewer-accuracy",
+        own="accuracy",
+        question="are the commands, keys, defaults, ports and versions right for this homelab",
+        deny=FACET_DENY,
+    ),
+    _facet_dispatch_spec(
+        agent="reviewer-scope",
+        own="scope",
+        question="is the note in the right folder, at the right depth, and homelab-relevant",
+        deny=NO_WEB_DENY,
+    ),
+    _facet_dispatch_spec(
+        agent="reviewer-structure",
+        own="structure",
+        question="do frontmatter, status, heading order, line limit, tags, dates and links hold",
+        deny=NO_WEB_DENY,
+    ),
+    _facet_dispatch_spec(
+        agent="reviewer-overlap",
+        own="overlap",
+        question="does it duplicate the sibling supplied, which should be linked instead",
+        deny=NO_WEB_DENY,
+    ),
+    _pillar_dispatch_spec(
+        agent="reviewer-reliability",
+        own="reliability",
+        question="does the note state backup, restore, disaster recovery and failure modes",
+    ),
+    _pillar_dispatch_spec(
+        agent="reviewer-security",
+        own="security",
+        question="does the note state identity, authorization, TLS, secrets and network exposure",
+    ),
+    _pillar_dispatch_spec(
+        agent="reviewer-operations",
+        own="operations",
+        question="does the note state install, upgrade, monitoring, logging, rollback and resource "
+        "hygiene",
+    ),
+    _pillar_dispatch_spec(
+        agent="reviewer-performance",
+        own="performance",
+        question="does the note state sizing, latency, throughput and scaling",
+    ),
+]
+
+# ---------------------------------------------------------------------------
 # #72 editor -- dispatch, rule-compliance, role-fit. Ten runs each.
 # ---------------------------------------------------------------------------
 
@@ -992,8 +1240,8 @@ EDITOR_SPECS: list[TestSpec] = [
     ),
 ]
 
-# REVIEWER_SPECS is deliberately absent: its agent was retired after the split
-# into five facets. See the list's own comment.
+# REVIEWER_SPECS and FACET_SPECS are deliberately absent: the first is the retired
+# `reviewer` contract, and the second is written and wired but has no recordings yet.
 SPECS: list[TestSpec] = [*WORKER_SPECS, *EDITOR_SPECS]
 
 
